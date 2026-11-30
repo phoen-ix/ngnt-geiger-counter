@@ -14,7 +14,11 @@ test.beforeAll(() => {
   );
 });
 
-type Row = { path: string; lands: string | RegExp; heading: string };
+interface Row {
+  path: string;
+  lands: string | RegExp;
+  heading: string;
+}
 const signedOut = (path: string): Row => ({ path, lands: '/login', heading: 'Login' });
 
 const ROUTES: Record<'guest' | 'user' | 'admin', Row[]> = {

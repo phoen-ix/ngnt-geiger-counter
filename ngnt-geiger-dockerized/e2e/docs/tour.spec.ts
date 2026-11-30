@@ -100,7 +100,9 @@ async function chartDrawn(page: Page): Promise<void> {
  * `fullPage`: the whole page, at most 2400 CSS px. Otherwise the viewport. */
 async function shoot(page: Page, name: string, opts: { fullPage?: boolean; clipAbove?: string } = {}) {
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
   await page.mouse.move(0, 0);
   const width = page.viewportSize()!.width;
   let clip: { x: number; y: number; width: number; height: number } | undefined;
@@ -156,7 +158,7 @@ async function fitsPhone(page: Page): Promise<void> {
       ...[...document.querySelectorAll<HTMLElement>('input:not([type=hidden]), select')].map((el) => el.offsetWidth),
     ),
     blankLabels: [...document.querySelectorAll<HTMLElement>('.form-row label')].filter(
-      (el) => el.offsetHeight > 0 && !el.textContent?.trim(),
+      (el) => el.offsetHeight > 0 && !el.textContent.trim(),
     ).length,
   }));
   expect(scrollWidth, page.url()).toBeLessThanOrEqual(innerWidth);

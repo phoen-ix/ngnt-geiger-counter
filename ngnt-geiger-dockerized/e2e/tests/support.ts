@@ -68,7 +68,12 @@ export function sql(statements: string): string {
     .trim();
 }
 
-export type User = { id: number; username: string; email: string; pepper: string | null };
+export interface User {
+  id: number;
+  username: string;
+  email: string;
+  pepper: string | null;
+}
 
 export function createUser(opts: { pepper?: string | null; public?: boolean; role?: 'admin' | 'user' } = {}): User {
   const username = `u_${uid()}`;
@@ -276,11 +281,11 @@ async function guard(ctx: BrowserContext, problems: string[]) {
   );
 }
 
-type Fixtures = {
+interface Fixtures {
   problems: string[];
   /** A new page signed in with `state` (signed out without), guarded like `page`. */
   open: (state?: State | string) => Promise<Page>;
-};
+}
 
 export const test = base.extend<Fixtures>({
   problems: [

@@ -53,7 +53,9 @@ test('a malformed MAC is refused, in the browser and by the server', async ({ op
   await page.getByRole('button', { name: 'Register Device' }).click();
   expect(await mac.evaluate((el: HTMLInputElement) => el.validity.patternMismatch)).toBe(true);
 
-  await mac.evaluate((el) => el.removeAttribute('pattern'));
+  await mac.evaluate((el) => {
+    el.removeAttribute('pattern');
+  });
   await page.getByRole('button', { name: 'Register Device' }).click();
   await expect(flash(page)).toHaveText('Invalid MAC address format. Use AA:BB:CC:DD:EE:FF.');
   await expect(mac).toHaveValue('5C:CF:7F:3A:91');

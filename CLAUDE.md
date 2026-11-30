@@ -11,6 +11,8 @@ All web-app work happens in `ngnt-geiger-dockerized/`.
   (the web app + tests, and the subscriber; `tests/test_hand_kept_lists.py` checks the dev lock pins the subscriber's versions)
 - Docs screenshots (Docker + Node 26): `cd e2e && npm ci && npx playwright install chromium && cd .. && scripts/docs-screenshots.sh`
   (`PORT_BASE=24800 …` on the fleet VM, wrapped in `slot heavy ngnt-geiger-counter -- …`)
+- E2E checks (Node 26, no Docker): `cd e2e && npm ci && npm run typecheck && npm run lint && npm run format:check`
+  (`npm run format` rewrites)
 - E2E (Docker + Node 26, whole stack incl. Mosquitto, subscriber, Mailpit): `scripts/e2e.sh [playwright args]`
   (`PORT_BASE=24800 …` via `slot heavy` on the fleet VM). `e2e/COVERAGE.md` maps features to tests; keep it current.
 - Fleet: `fleet check ngnt-geiger-counter` (ruff + pytest + pip-audit; `--e2e` adds the e2e suite, `--with docs` the tour)
@@ -54,7 +56,8 @@ All web-app work happens in `ngnt-geiger-dockerized/`.
   whole suite) waits out a 429 (`auth.spec.ts`). Specs that change site-wide settings belong in `global.spec.ts` (runs alone, restores
   the defaults); `limits.spec.ts` runs last; every other spec runs in `main` without being listed. `repeat.spec.ts`
   does each repeatable action twice in a row. `scripts/e2e.sh` first type-checks and lints `e2e/` (`npm run typecheck`:
-  TypeScript 7 on the fleet's strict `tsconfig.base.json`; `npm run lint`: ESLint).
+  TypeScript 7 on the fleet's strict `tsconfig.base.json`; `npm run lint`: ESLint, typescript-eslint
+  strict + stylistic, older findings parked in `e2e/eslint-suppressions.json`, never added to by hand).
 - Use cases (`e2e/tests/usecases/`, `e2e/COVERAGE.c.md`): one hand-over per test, followed to the last person.
   Everyone logs in through the form in their own browser (`browserOf`, the admin too), what is handed over is what
   is used (the password file, the mail, the counter's MAC and pepper), and a spec imports only `./lib`: no SQL,

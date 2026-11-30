@@ -52,7 +52,10 @@ export { expect, flash, uid };
 /** The site's address, as the admin types it into Base URL. */
 export const SITE_URL = BASE;
 
-export type Person = { username: string; password: string };
+export interface Person {
+  username: string;
+  password: string;
+}
 
 /** The bootstrap admin, once the first-run use case gave it PASSWORD. */
 export const THE_ADMIN: Person = { username: 'admin', password: PASSWORD };
