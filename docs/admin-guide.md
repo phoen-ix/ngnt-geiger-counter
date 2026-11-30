@@ -150,7 +150,7 @@ docker compose up -d --build --force-recreate
 
 ### MariaDB
 
-- **Version:** `DOCKER_IMAGE_MARIADB_TAG` in `.env` (`.env.example` ships `12.3.3`). An existing install keeps its own value until you change it.
+- **Version:** `DOCKER_IMAGE_MARIADB_TAG` in `.env` (`.env.example` ships `12.3.4`). An existing install keeps its own value until you change it.
 - **In-place upgrade:** the service sets `MARIADB_AUTO_UPGRADE=1`, so after raising the tag the container upgrades `volumes/mariadb` on its first start.
 - **Dump first:** a major-version upgrade cannot be rolled back.
 

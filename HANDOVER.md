@@ -367,7 +367,7 @@ The tests run on the host without Docker or external dependencies. All DB access
 
 | Image | Version |
 |-------|---------|
-| `mariadb` | 12.3.3 |
+| `mariadb` | 12.3.4 |
 | `eclipse-mosquitto` | 2.1.4-alpine |
 | `python` (Flask) | 3.15.2-slim-trixie |
 | `python` (subscriber) | 3.15.2-slim-trixie |
