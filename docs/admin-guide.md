@@ -2,7 +2,7 @@
 
 The admin's tasks in the web dashboard, plus backups, upgrades and a reset of the Docker stack.
 
-Audience: users with the **admin** role, and whoever runs the server. Installing the stack: [README](../README.md#server-quick-start). Everyday use (dashboard, adding a counter): [user guide](user-guide.md). Every screen: [screenshot gallery](screenshots/README.md).
+Audience: users with the **admin** role, and whoever runs the server. Installing the stack: [README](../README.md#quick-start). Everyday use (dashboard, adding a counter): [user guide](user-guide.md). Every screen: [screenshot gallery](screenshots/README.md).
 
 **Contents:** [What admins can do](#what-admins-can-do) · [First sign-in](#first-sign-in) · [Global settings](#global-settings) · [Password-reset email (SMTP)](#password-reset-email-smtp) · [Managing users](#managing-users) · [Who sees which counters](#who-sees-which-counters) · [Sign-in limits and a reverse proxy](#sign-in-limits-and-a-reverse-proxy) · [Counters without TLS](#counters-without-tls) · [Backups](#backups) · [Upgrading](#upgrading) · [Reset](#reset)
 
@@ -24,7 +24,7 @@ The role is read from the database on every request, so a role change applies at
 
 On its first start the stack creates the user `admin` with a random password and writes it only to `data/admin_initial_password.txt` (owned by uid 1000, the web app's user; mode 0600), never to the logs.
 
-1. Read the password ([README, step 3](../README.md#server-quick-start)): `docker compose exec ngnt-geiger-flask cat /app/data/admin_initial_password.txt`
+1. Read the password ([README, step 3](../README.md#quick-start)): `docker compose exec ngnt-geiger-flask cat /app/data/admin_initial_password.txt`
 2. Open `http://<your-server>:1880`, click **Login** and sign in as `admin`.
 3. **Account** → **Change Password**: set your own. This deletes `admin_initial_password.txt`.
 4. **Admin** → **Global Settings**: set **Base URL** to the address users open, e.g. `https://geiger.example.com`. Click **Save Settings**.

@@ -12,7 +12,7 @@ Every screen of the web UI, with a line each: [screenshot gallery](docs/screensh
 
 Step by step: [user guide](docs/user-guide.md) (account, dashboard, adding your counter) · [admin guide](docs/admin-guide.md) (settings, users, backups, upgrades, reset).
 
-**Contents:** [Features](#features) · [Hardware](#hardware) · [Firmware](#firmware--geiger_counter_v22ino) · [Server quick start](#server-quick-start) · [Device provisioning](#device-provisioning-auto-provisioning-via-web-ui) · [Backend](#backend--ngnt-geiger-dockerized) · [Running tests](#running-tests) · [Screenshots](#screenshots) · [Repository layout](#repository-layout) · [Security notes](#security-notes) · [Open ideas](#open--future-ideas)
+**Contents:** [Features](#features) · [Hardware](#hardware) · [Firmware](#firmware--geiger_counter_v22ino) · [Quick start](#quick-start) · [Device provisioning](#device-provisioning-auto-provisioning-via-web-ui) · [Backend](#backend--ngnt-geiger-dockerized) · [Running tests](#running-tests) · [Screenshots](#screenshots) · [Repository layout](#repository-layout) · [Security notes](#security-notes) · [Open ideas](#open--future-ideas) · [License](#license)
 
 ---
 
@@ -138,7 +138,7 @@ const char* lcdDateTimeFmt  = "d.m.y    H:i:s"; // date+time format on the LCD
 
 ---
 
-## Server quick start
+## Quick start
 
 **1. Clone and configure**
 ```bash
@@ -213,7 +213,7 @@ Geiger counter
                            +------------------+
 ```
 
-Setup: [Server quick start](#server-quick-start).
+Setup: [Quick start](#quick-start).
 
 ### Visibility, backups, upgrades and reset
 
@@ -342,3 +342,7 @@ Design, schema and decisions: [HANDOVER.md](HANDOVER.md).
 - Front plate revision: cutouts for two toggle switches (LCD backlight, speaker mute)
 - Web dashboard: CSV/JSON data export
 - Grafana integration (MariaDB datasource)
+
+## License
+
+MIT - see [LICENSE](LICENSE).
