@@ -18,15 +18,15 @@ from types import SimpleNamespace
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / 'scripts' / 'pm2' / 'mqtt_bro_impulses.py'
-DEVICE = 'geiger_aabbcc'
-GOOD = {'id': DEVICE, 'ts': '2026-11-22 10:00:00', 'cpm': 12, 'usvh': 0.0684}
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "pm2" / "mqtt_bro_impulses.py"
+DEVICE = "geiger_aabbcc"
+GOOD = {"id": DEVICE, "ts": "2026-11-22 10:00:00", "cpm": 12, "usvh": 0.0684}
 
 
 @pytest.fixture
 def sub(monkeypatch):
-    monkeypatch.setenv('IPV4_NETWORK', '10.0.0')
-    spec = importlib.util.spec_from_file_location('mqtt_bro_impulses', SCRIPT)
+    monkeypatch.setenv("IPV4_NETWORK", "10.0.0")
+    spec = importlib.util.spec_from_file_location("mqtt_bro_impulses", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -46,10 +46,10 @@ class FakePool:
         self.rowcount = 1
 
     async def fetchall(self):
-        return [('default_alert_threshold', '0.5'), ('smtp_host', 'smtp.geiger.test')]
+        return [("default_alert_threshold", "0.5"), ("smtp_host", "smtp.geiger.test")]
 
     async def fetchone(self):
-        return 'Cellar', self.threshold, 'owner@geiger.test'
+        return "Cellar", self.threshold, "owner@geiger.test"
 
     @contextlib.asynccontextmanager
     async def acquire(self):
@@ -62,7 +62,7 @@ class FakePool:
     async def execute(self, sql, args=None):
         # The client's FOUND_ROWS: an UPDATE counts the rows its WHERE matched.
         self.rowcount = 1
-        if sql.startswith('UPDATE devices SET alerted'):
+        if sql.startswith("UPDATE devices SET alerted"):
             above = args[0]
             self.rowcount = int(self.alerted != above)
             self.alerted = above
@@ -70,7 +70,7 @@ class FakePool:
     async def executemany(self, sql, rows):
         if self.fail:
             self.fail -= 1
-            raise ConnectionError('Lost connection to MySQL server during query')
+            raise ConnectionError("Lost connection to MySQL server during query")
         self.rows += rows
         self.written.set()
 
@@ -97,7 +97,7 @@ def broker(payloads):
 
         async def _messages(self):
             for payload in payloads:
-                yield SimpleNamespace(payload=payload, topic=SimpleNamespace(value=f'/{DEVICE}/impulses'))
+                yield SimpleNamespace(payload=payload, topic=SimpleNamespace(value=f"/{DEVICE}/impulses"))
             await asyncio.Event().wait()
 
     return Client
@@ -112,42 +112,42 @@ async def first_queued(sub, payloads):
     await asyncio.wait({task, got}, timeout=10, return_when=asyncio.FIRST_COMPLETED)
     if task.done():
         task.result()  # raises what ended the listener
-    assert got.done(), 'the good reading was never queued'
+    assert got.done(), "the good reading was never queued"
     assert queue.empty()
     task.cancel()
     return got.result()
 
 
 BAD_READINGS = {
-    'cpm text': {**GOOD, 'cpm': 'x'},
-    'usvh text': {**GOOD, 'usvh': 'x'},
-    'cpm list': {**GOOD, 'cpm': [1]},
-    'cpm null': {**GOOD, 'cpm': None},
-    'ts number': {**GOOD, 'ts': 12345},
-    'ts text': {**GOOD, 'ts': 'yesterday'},
-    'cpm past INT': {**GOOD, 'cpm': 2**31},
-    'cpm infinite': {**GOOD, 'cpm': float('inf')},
-    'usvh NaN': {**GOOD, 'usvh': float('nan')},
-    'usvh infinite': {**GOOD, 'usvh': float('-inf')},
-    'usvh past FLOAT': {**GOOD, 'usvh': 1e39},
+    "cpm text": {**GOOD, "cpm": "x"},
+    "usvh text": {**GOOD, "usvh": "x"},
+    "cpm list": {**GOOD, "cpm": [1]},
+    "cpm null": {**GOOD, "cpm": None},
+    "ts number": {**GOOD, "ts": 12345},
+    "ts text": {**GOOD, "ts": "yesterday"},
+    "cpm past INT": {**GOOD, "cpm": 2**31},
+    "cpm infinite": {**GOOD, "cpm": float("inf")},
+    "usvh NaN": {**GOOD, "usvh": float("nan")},
+    "usvh infinite": {**GOOD, "usvh": float("-inf")},
+    "usvh past FLOAT": {**GOOD, "usvh": 1e39},
 }
 
 
-@pytest.mark.parametrize('bad', BAD_READINGS.values(), ids=BAD_READINGS.keys())
+@pytest.mark.parametrize("bad", BAD_READINGS.values(), ids=BAD_READINGS.keys())
 def test_a_reading_the_table_cannot_take_is_skipped_and_the_next_one_queued(sub, bad):
     # json.dumps writes NaN and Infinity as the bare words json.loads reads back.
     row = asyncio.run(first_queued(sub, [json.dumps(bad).encode(), json.dumps(GOOD).encode()]))
-    assert row == (DEVICE, '2026-11-22 10:00:00', 12, 0.0684)
+    assert row == (DEVICE, "2026-11-22 10:00:00", 12, 0.0684)
 
 
 def test_a_payload_nested_too_deep_to_parse_is_skipped(sub):
-    row = asyncio.run(first_queued(sub, [b'[' * 100_000, json.dumps(GOOD).encode()]))
-    assert row == (DEVICE, '2026-11-22 10:00:00', 12, 0.0684)
+    row = asyncio.run(first_queued(sub, [b"[" * 100_000, json.dumps(GOOD).encode()]))
+    assert row == (DEVICE, "2026-11-22 10:00:00", 12, 0.0684)
 
 
 def test_a_write_that_fails_after_a_quiet_spell_is_retried(sub, monkeypatch):
-    monkeypatch.setattr(sub, 'BATCH_MAX_SECONDS', 0.05)
-    row = (DEVICE, '2026-11-22 10:00:00', 12, 0.0684)
+    monkeypatch.setattr(sub, "BATCH_MAX_SECONDS", 0.05)
+    row = (DEVICE, "2026-11-22 10:00:00", 12, 0.0684)
 
     async def run():
         pool = FakePool(fail=1)
@@ -169,34 +169,39 @@ def test_a_write_that_fails_after_a_quiet_spell_is_retried(sub, monkeypatch):
 # the admin's SMTP settings; the next mail only after a reading at or below it (the dashboard's
 # card is orange above, as before).
 
+
 @pytest.fixture
 def mails(sub, monkeypatch):
     """What the subscriber hands to the admin's SMTP server: (to, subject, body)."""
     sent = []
-    monkeypatch.setattr(sub.mailer, 'send_mail',
-                        lambda to, subject, body, settings: sent.append((to, subject, body)) or True)
+    monkeypatch.setattr(
+        sub.mailer, "send_mail", lambda to, subject, body, settings: sent.append((to, subject, body)) or True
+    )
     return sent
 
 
 def readings(sub, pool, *usvh):
     async def run():
         for v in usvh:
-            await sub.check_threshold(pool, DEVICE, '2026-11-28 10:00:00', v)
+            await sub.check_threshold(pool, DEVICE, "2026-11-28 10:00:00", v)
+
     asyncio.run(run())
 
 
 def test_a_dose_rate_above_the_threshold_mails_the_owner_once_until_it_was_back_at_or_below(sub, mails):
     readings(sub, FakePool(threshold=0.1), 0.05, 0.2, 0.3, 0.1, 0.25)
-    assert [(to, body.split(' at ')[0]) for to, _, body in mails] == [
-        ('owner@geiger.test', 'Cellar measured 0.2000 µSv/h'), ('owner@geiger.test', 'Cellar measured 0.2500 µSv/h')]
-    assert 'alert threshold of 0.1 µSv/h' in mails[0][2]
-    assert 'Cellar' in mails[0][1]
+    assert [(to, body.split(" at ")[0]) for to, _, body in mails] == [
+        ("owner@geiger.test", "Cellar measured 0.2000 µSv/h"),
+        ("owner@geiger.test", "Cellar measured 0.2500 µSv/h"),
+    ]
+    assert "alert threshold of 0.1 µSv/h" in mails[0][2]
+    assert "Cellar" in mails[0][1]
 
 
 def test_without_a_threshold_of_its_own_the_admins_default_applies(sub, mails):
     readings(sub, FakePool(), 0.4, 0.6)
     assert len(mails) == 1
-    assert 'Cellar measured 0.6000 µSv/h' in mails[0][2] and 'alert threshold of 0.5 µSv/h' in mails[0][2]
+    assert "Cellar measured 0.6000 µSv/h" in mails[0][2] and "alert threshold of 0.5 µSv/h" in mails[0][2]
 
 
 def test_a_restart_while_above_sends_no_second_mail(sub, mails):
@@ -207,6 +212,6 @@ def test_a_restart_while_above_sends_no_second_mail(sub, mails):
 
 def test_the_mail_has_gone_out_when_the_reading_is_queued(sub, mails):
     """The owner's inbox holds it by the time the reading can be on the dashboard (e2e U6 reads it then)."""
-    row = asyncio.run(first_queued(sub, [json.dumps({**GOOD, 'usvh': 0.6}).encode()]))
-    assert row == (DEVICE, '2026-11-22 10:00:00', 12, 0.6)
+    row = asyncio.run(first_queued(sub, [json.dumps({**GOOD, "usvh": 0.6}).encode()]))
+    assert row == (DEVICE, "2026-11-22 10:00:00", 12, 0.6)
     assert len(mails) == 1

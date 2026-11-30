@@ -19,7 +19,7 @@ class MockCursor:
 
     def fetchone(self):
         if self._pos < len(self._responses):
-            result = self._responses[self._pos].get('fetchone')
+            result = self._responses[self._pos].get("fetchone")
             self._pos += 1
             return result
         self._pos += 1
@@ -27,7 +27,7 @@ class MockCursor:
 
     def fetchall(self):
         if self._pos < len(self._responses):
-            result = self._responses[self._pos].get('fetchall', [])
+            result = self._responses[self._pos].get("fetchall", [])
             self._pos += 1
             return result
         self._pos += 1
@@ -35,7 +35,7 @@ class MockCursor:
 
     def add_response(self, fetchone=None, fetchall=None):
         """Queue a response for the next fetchone()/fetchall() call."""
-        self._responses.append({'fetchone': fetchone, 'fetchall': fetchall})
+        self._responses.append({"fetchone": fetchone, "fetchall": fetchall})
 
     def __enter__(self):
         return self
@@ -60,20 +60,20 @@ class MockDB:
 # ── Helper functions for building mock responses ────────────────────────────
 
 DEFAULT_SETTINGS = {
-    'offline_timeout_minutes': '5',
-    'display_timezone': 'Europe/Vienna',
-    'default_cpm_factor': '0.0057',
-    'default_alert_threshold': '0.5',
-    'registration_enabled': '1',
-    'session_timeout_minutes': '1440',
-    'base_url': '',
-    'smtp_host': '',
-    'smtp_port': '587',
-    'smtp_user': '',
-    'smtp_password': '',
-    'smtp_from': '',
-    'smtp_tls': '1',
-    'smtp_ehlo_name': '',
+    "offline_timeout_minutes": "5",
+    "display_timezone": "Europe/Vienna",
+    "default_cpm_factor": "0.0057",
+    "default_alert_threshold": "0.5",
+    "registration_enabled": "1",
+    "session_timeout_minutes": "1440",
+    "base_url": "",
+    "smtp_host": "",
+    "smtp_port": "587",
+    "smtp_user": "",
+    "smtp_password": "",
+    "smtp_from": "",
+    "smtp_tls": "1",
+    "smtp_ehlo_name": "",
 }
 
 
@@ -81,12 +81,12 @@ def make_settings_response(**overrides):
     """Build a fetchall response for get_settings()."""
     settings = dict(DEFAULT_SETTINGS)
     settings.update(overrides)
-    return [{'key': k, 'value': v} for k, v in settings.items()]
+    return [{"key": k, "value": v} for k, v in settings.items()]
 
 
-def queue_before_request(cursor, role='user', pw_version=0):
+def queue_before_request(cursor, role="user", pw_version=0):
     """Queue the one DB call that before_request makes for authenticated requests."""
-    cursor.add_response(fetchone={'pw_version': pw_version, 'role': role, 'session_timeout': '1440'})
+    cursor.add_response(fetchone={"pw_version": pw_version, "role": role, "session_timeout": "1440"})
 
 
 def queue_settings(cursor, **overrides):

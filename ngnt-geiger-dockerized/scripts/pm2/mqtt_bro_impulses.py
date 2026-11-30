@@ -12,22 +12,22 @@ from pymysql.constants import CLIENT
 import mailer  # app/mailer.py: compose mounts app/ at /opt/app, on PYTHONPATH
 
 # ── Config ────────────────────────────────────────────────────────────────────
-_net           = os.getenv('IPV4_NETWORK')
-DB_HOST        = _net + '.20'
-DB_PORT        = 3306
-DB_NAME        = os.getenv('MARIADB_DATABASE')
-DB_USER        = os.getenv('MARIADB_USER')
-DB_PASS        = os.getenv('MARIADB_PASSWORD')
+_net = os.getenv("IPV4_NETWORK")
+DB_HOST = _net + ".20"
+DB_PORT = 3306
+DB_NAME = os.getenv("MARIADB_DATABASE")
+DB_USER = os.getenv("MARIADB_USER")
+DB_PASS = os.getenv("MARIADB_PASSWORD")
 
-MQTT_HOST      = _net + '.30'
-MQTT_PORT      = 1883
-MQTT_USER      = os.getenv('MQTT_PYTHON_USER')
-MQTT_PASS      = os.getenv('MQTT_PYTHON_USERPW')
+MQTT_HOST = _net + ".30"
+MQTT_PORT = 1883
+MQTT_USER = os.getenv("MQTT_PYTHON_USER")
+MQTT_PASS = os.getenv("MQTT_PYTHON_USERPW")
 
-SITE_NAME      = os.getenv('SITE_NAME', 'NGNT Geiger Counter')
+SITE_NAME = os.getenv("SITE_NAME", "NGNT Geiger Counter")
 
-BATCH_MAX_SIZE    = 50    # flush after this many rows
-BATCH_MAX_SECONDS = 5.0   # or after this many seconds, whichever comes first
+BATCH_MAX_SIZE = 50  # flush after this many rows
+BATCH_MAX_SECONDS = 5.0  # or after this many seconds, whichever comes first
 
 
 # ── Reading validation ───────────────────────────────────────────────────────
@@ -35,25 +35,22 @@ def reading(msg: dict) -> tuple[str, int, float] | None:
     """(ts, cpm, usvh) as the measurements table takes them, or None. A counter may send
     anything, and one value MariaDB refuses fails the whole batch it is written in."""
     try:
-        ts, cpm, usvh = msg['ts'], int(msg['cpm']), float(msg['usvh'])
-        datetime.strptime(ts, '%Y-%m-%d %H:%M:%S')  # the firmware's UTC.dateTime("Y-m-d H:i:s")
-    except (KeyError, TypeError, ValueError, OverflowError):
+        ts, cpm, usvh = msg["ts"], int(msg["cpm"]), float(msg["usvh"])
+        datetime.strptime(ts, "%Y-%m-%d %H:%M:%S")  # the firmware's UTC.dateTime("Y-m-d H:i:s")
+    except KeyError, TypeError, ValueError, OverflowError:
         return None
     # cpm is an INT, usvh a FLOAT column; NaN and infinity fail the second test too.
-    if -2**31 <= cpm < 2**31 and abs(usvh) < 3.4e38:
+    if -(2**31) <= cpm < 2**31 and abs(usvh) < 3.4e38:
         return ts, cpm, usvh
     return None
 
 
 # ── Device status update ─────────────────────────────────────────────────────
-async def update_device_status(pool: aiomysql.Pool, device_id: str, status: str,
-                               update_last_seen: bool = True) -> bool:
+async def update_device_status(pool: aiomysql.Pool, device_id: str, status: str, update_last_seen: bool = True) -> bool:
     if update_last_seen:
-        sql = ("UPDATE devices SET status = %s, last_seen = NOW() "
-               "WHERE device_id = %s")
+        sql = "UPDATE devices SET status = %s, last_seen = NOW() WHERE device_id = %s"
     else:
-        sql = ("UPDATE devices SET status = %s "
-               "WHERE device_id = %s")
+        sql = "UPDATE devices SET status = %s WHERE device_id = %s"
     try:
         async with pool.acquire() as conn, conn.cursor() as cur:
             await cur.execute(sql, (status, device_id))
@@ -75,22 +72,27 @@ async def check_threshold(pool: aiomysql.Pool, device_id: str, ts: str, usvh: fl
             settings = dict(await cur.fetchall())
             await cur.execute(
                 "SELECT d.display_name, d.alert_threshold, u.email FROM devices d "
-                "JOIN users u ON u.id = d.user_id WHERE d.device_id = %s", (device_id,))
+                "JOIN users u ON u.id = d.user_id WHERE d.device_id = %s",
+                (device_id,),
+            )
             name, threshold, email = await cur.fetchone()
             if threshold is None:
-                threshold = float(settings.get('default_alert_threshold', '0.5'))
+                threshold = float(settings.get("default_alert_threshold", "0.5"))
             above = usvh > threshold
             # Matches only when the reading is on the other side of the last one.
-            await cur.execute("UPDATE devices SET alerted = %s WHERE device_id = %s AND alerted != %s",
-                              (above, device_id, above))
+            await cur.execute(
+                "UPDATE devices SET alerted = %s WHERE device_id = %s AND alerted != %s", (above, device_id, above)
+            )
             if not (above and cur.rowcount and email):
                 return
     except Exception as e:
         print(f"[alert] check failed for {device_id}: {e}")
         return
     name = name or device_id
-    body = (f"{name} measured {usvh:.4f} µSv/h at {ts} UTC, above its alert threshold of {threshold:g} µSv/h.\n\n"
-            f"The next alert comes once its dose rate was back at or below the threshold and rises above it again.")
+    body = (
+        f"{name} measured {usvh:.4f} µSv/h at {ts} UTC, above its alert threshold of {threshold:g} µSv/h.\n\n"
+        f"The next alert comes once its dose rate was back at or below the threshold and rises above it again."
+    )
     if await asyncio.to_thread(mailer.send_mail, email, f"Dose rate alert: {name} — {SITE_NAME}", body, settings):
         print(f"[alert] mailed the owner of {device_id}: {usvh} µSv/h above {threshold:g}")
 
@@ -99,8 +101,7 @@ async def check_threshold(pool: aiomysql.Pool, device_id: str, ts: str, usvh: fl
 async def flush(pool: aiomysql.Pool, batch: list) -> None:
     async with pool.acquire() as conn, conn.cursor() as cur:
         await cur.executemany(
-            "INSERT INTO measurements (device_id, measured_at, cpm, usvh) "
-            "VALUES (%s, %s, %s, %s)",
+            "INSERT INTO measurements (device_id, measured_at, cpm, usvh) VALUES (%s, %s, %s, %s)",
             batch,
         )
     print(f"[db] flushed {len(batch)} row(s)")
@@ -148,14 +149,14 @@ async def mqtt_listener(pool: aiomysql.Pool, queue: asyncio.Queue) -> None:
                 username=MQTT_USER,
                 password=MQTT_PASS,
             ) as client:
-                await client.subscribe('/+/impulses')
+                await client.subscribe("/+/impulses")
                 print(f"[mqtt] connected to {MQTT_HOST}:{MQTT_PORT}, listening on /+/impulses")
                 reconnect_interval = 1
 
                 async for message in client.messages:
                     try:
                         msg = json.loads(message.payload)
-                    except (ValueError, RecursionError):  # not JSON, or nested too deep
+                    except ValueError, RecursionError:  # not JSON, or nested too deep
                         print(f"[mqtt] bad payload, skipping: {message.payload!r}")
                         continue
 
@@ -165,19 +166,19 @@ async def mqtt_listener(pool: aiomysql.Pool, queue: asyncio.Queue) -> None:
                     # The topic is the one the broker's ACL checked against the
                     # device's own login (/<device_id>/impulses); the payload's
                     # id is whatever the sender wrote.
-                    device_id = message.topic.value.split('/')[1]
-                    if msg.get('id', device_id) != device_id:
+                    device_id = message.topic.value.split("/")[1]
+                    if msg.get("id", device_id) != device_id:
                         print(f"[mqtt] id {msg.get('id')!r} on {message.topic.value}, skipping")
                         continue
 
                     # Branch 1: measurement (has cpm key)
-                    if 'cpm' in msg:
+                    if "cpm" in msg:
                         row = reading(msg)
                         if row is None:
                             print(f"[mqtt] missing or invalid fields, skipping: {msg}")
                             continue
 
-                        exists = await update_device_status(pool, device_id, 'online', update_last_seen=True)
+                        exists = await update_device_status(pool, device_id, "online", update_last_seen=True)
                         if not exists:
                             print(f"[mqtt] unregistered device {device_id}, skipping measurement")
                             continue
@@ -188,14 +189,14 @@ async def mqtt_listener(pool: aiomysql.Pool, queue: asyncio.Queue) -> None:
                         print(f"[mqtt] queued: device={device_id} ts={row[0]} cpm={row[1]} usvh={row[2]}")
 
                     # Branch 2: connection notice
-                    elif msg.get('status') == 'connected':
+                    elif msg.get("status") == "connected":
                         print(f"[mqtt] device connected: {device_id}")
-                        await update_device_status(pool, device_id, 'online', update_last_seen=True)
+                        await update_device_status(pool, device_id, "online", update_last_seen=True)
 
                     # Branch 3: last will (offline)
-                    elif msg.get('status') == 'offline':
+                    elif msg.get("status") == "offline":
                         print(f"[mqtt] device offline: {device_id}")
-                        await update_device_status(pool, device_id, 'offline', update_last_seen=False)
+                        await update_device_status(pool, device_id, "offline", update_last_seen=False)
 
         except aiomqtt.MqttError as e:
             print(f"[mqtt] connection lost: {e} — reconnecting in {reconnect_interval}s")
@@ -214,7 +215,7 @@ async def create_pool() -> aiomysql.Pool:
                 user=DB_USER,
                 password=DB_PASS,
                 db=DB_NAME,
-                charset='utf8mb4',
+                charset="utf8mb4",
                 autocommit=True,
                 minsize=2,
                 maxsize=10,
@@ -246,5 +247,5 @@ async def main() -> None:
         print("[db] pool closed")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     asyncio.run(main())
