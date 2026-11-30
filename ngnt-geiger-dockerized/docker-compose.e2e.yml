@@ -12,9 +12,9 @@
 # config files stay read-only bind mounts), so nothing is written into the
 # checkout; Flask and Mosquitto share the config volume (devices.conf + .reload);
 # the network drops its fixed bridge name (IPV4_NETWORK must still be a free
-# /24); Flask, MariaDB and Mosquitto get healthchecks for `up --wait`. Mailpit
-# (e2e only) catches the password-reset mail. Tear down with
-# `down -v --remove-orphans --rmi local`.
+# /24); Flask, MariaDB, Mosquitto and the subscriber are probed every 2s for
+# `up --wait`. Mailpit (e2e only) catches the password-reset mail. Tear down
+# with `down -v --remove-orphans --rmi local`.
 services:
   ngnt-geiger-flask:
     container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-flask
@@ -87,6 +87,9 @@ services:
         condition: service_healthy
       ngnt-geiger-mosquitto:
         condition: service_healthy
+    healthcheck:  # docker-compose.yml's test, probed as often as the others here
+      interval: 2s
+      retries: 30
     restart: "no"
 
   mailpit:
