@@ -154,6 +154,26 @@ docker compose up -d --build --force-recreate
 - **In-place upgrade:** the service sets `MARIADB_AUTO_UPGRADE=1`, so after raising the tag the container upgrades `data/db` on its first start.
 - **Dump first:** a major-version upgrade cannot be rolled back.
 
+### Database settings are `DB_*` (from v3.5 or earlier)
+
+The web app and the subscriber read their database login as `DB_*`. Rename these keys in `.env` before the `up`
+(the values stay):
+
+| Old key | New key |
+|---------|---------|
+| `MARIADB_ROOT_PASSWORD` | `DB_ROOT_PASSWORD` |
+| `MARIADB_USER` | `DB_USER` |
+| `MARIADB_PASSWORD` | `DB_PASSWORD` |
+| `MARIADB_DATABASE` | `DB_NAME` |
+
+```bash
+sed -i -e 's/^MARIADB_ROOT_PASSWORD=/DB_ROOT_PASSWORD=/' -e 's/^MARIADB_USER=/DB_USER=/' \
+  -e 's/^MARIADB_PASSWORD=/DB_PASSWORD=/' -e 's/^MARIADB_DATABASE=/DB_NAME=/' -e '/^MARIADB_TIMEZONE=/d' .env
+```
+
+`MARIADB_TIMEZONE` goes: the MariaDB image never read it. Inside the MariaDB container the keys keep the image's
+names, so the backup commands below are unchanged.
+
 ### The database and the password file move into `data/` (from v3.5 or earlier)
 
 MariaDB's data directory is `data/db/` (it was `volumes/mariadb/`), and the web app's directory is `data/app/` (it was `data/`), so the web app no longer sees the database's files. Stop the stack and move both, instead of the plain pull above:

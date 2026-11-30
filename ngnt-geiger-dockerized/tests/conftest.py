@@ -13,9 +13,10 @@ APP_DIR = os.path.join(os.path.dirname(__file__), "..", "app")
 sys.path.insert(0, os.path.abspath(APP_DIR))
 
 # Set required env vars before any imports
-os.environ.setdefault("MARIADB_USER", "test")
-os.environ.setdefault("MARIADB_PASSWORD", "test")
-os.environ.setdefault("MARIADB_DATABASE", "testdb")
+os.environ.setdefault("DB_HOST", "mariadb")
+os.environ.setdefault("DB_USER", "test")
+os.environ.setdefault("DB_PASSWORD", "test")
+os.environ.setdefault("DB_NAME", "testdb")
 os.environ.setdefault("FLASK_SECRET_KEY", "test-secret-key")
 os.environ.setdefault("SITE_NAME", "Test Geiger")
 

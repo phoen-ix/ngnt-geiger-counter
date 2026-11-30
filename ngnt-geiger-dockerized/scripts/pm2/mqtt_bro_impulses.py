@@ -13,11 +13,11 @@ import mailer  # app/mailer.py: compose mounts app/ at /opt/app, on PYTHONPATH
 
 # ── Config ────────────────────────────────────────────────────────────────────
 _net = os.getenv("IPV4_NETWORK")
-DB_HOST = _net + ".20"
-DB_PORT = 3306
-DB_NAME = os.getenv("MARIADB_DATABASE")
-DB_USER = os.getenv("MARIADB_USER")
-DB_PASS = os.getenv("MARIADB_PASSWORD")
+DB_HOST = os.getenv("DB_HOST")
+DB_PORT = int(os.getenv("DB_PORT", "3306"))
+DB_NAME = os.getenv("DB_NAME")
+DB_USER = os.getenv("DB_USER")
+DB_PASSWORD = os.getenv("DB_PASSWORD")
 
 MQTT_HOST = _net + ".30"
 MQTT_PORT = 1883
@@ -213,7 +213,7 @@ async def create_pool() -> aiomysql.Pool:
                 host=DB_HOST,
                 port=DB_PORT,
                 user=DB_USER,
-                password=DB_PASS,
+                password=DB_PASSWORD,
                 db=DB_NAME,
                 charset="utf8mb4",
                 autocommit=True,

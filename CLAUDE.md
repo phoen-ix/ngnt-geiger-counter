@@ -20,8 +20,10 @@ All web-app work happens in `ngnt-geiger-dockerized/`.
 
 - `helpers.derive_mqtt_credentials()` and the firmware (`geiger_counter_v2.2.ino`) must derive the same
   username/password from MAC + pepper. Change both or neither.
-- `dbinit.sql` creates and `USE`s the database `ngnt-geigercounter` by name; `MARIADB_DATABASE` must stay that.
-- The subscriber reaches MariaDB and Mosquitto by IP (`${IPV4_NETWORK}.20` / `.30`), not by alias: keep the static
+- `dbinit.sql` creates and `USE`s the database `ngnt-geigercounter` by name; `DB_NAME` must stay that.
+- The app's database settings are `DB_HOST`/`DB_PORT`/`DB_USER`/`DB_PASSWORD`/`DB_NAME` (web app and subscriber);
+  `.env` holds `DB_*` and `DB_ROOT_PASSWORD`, and compose hands them to the mariadb image as its own `MARIADB_*`.
+- The subscriber reaches MariaDB and Mosquitto by IP (`DB_HOST: ${IPV4_NETWORK}.20` / `.30`), not by alias: keep the static
   `ipv4_address` entries. `IPV4_NETWORK` must be a /24 no other Docker network on the host uses.
 - `docker-compose.yml` is the production stack: fixed `container_name`s, bridge name `br-ngnt-geiger`, bind mounts
   into the checkout (`data/`, `volumes/`, `config/mosquitto/`, `app/`). Throwaway stacks only via

@@ -28,9 +28,10 @@ services:
       # This host only, unless .env opens it (.env.example does: see there).
       - ${FLASK_PORTS:-127.0.0.1:1880:8000}
     environment:
-      MARIADB_USER: ${MARIADB_USER}
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
-      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      DB_HOST: mariadb
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
       FLASK_SECRET_KEY: ${FLASK_SECRET_KEY}
       SITE_NAME: ${SITE_NAME:-NGNT Geiger Counter}
       TRUSTED_PROXY_HOPS: ${TRUSTED_PROXY_HOPS:-0}
@@ -76,11 +77,12 @@ services:
     mem_limit: 1g
     expose:
       - 3306
+    # The image's own keys, from the app's DB_* in .env.
     environment:
-      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD}
-      MARIADB_USER: ${MARIADB_USER}
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
-      MARIADB_DATABASE: ${MARIADB_DATABASE}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
       # Upgrade an existing data directory in place when the image moves to a newer major (dump first).
       MARIADB_AUTO_UPGRADE: "1"
     volumes:
@@ -161,9 +163,11 @@ services:
     pids_limit: 64
     mem_limit: 128m
     environment:
-      MARIADB_DATABASE: ${MARIADB_DATABASE}
-      MARIADB_USER: ${MARIADB_USER}
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
+      # By address, not by the alias (see IPV4_NETWORK in .env.example).
+      DB_HOST: ${IPV4_NETWORK}.20
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME}
       MQTT_PYTHON_USER: ${MQTT_PYTHON_USER}
       MQTT_PYTHON_USERPW: ${MQTT_PYTHON_USERPW}
       IPV4_NETWORK: ${IPV4_NETWORK}

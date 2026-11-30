@@ -103,7 +103,7 @@ The topic prefix is the device's MQTT username (e.g. `geiger_aabbcc`). The Pytho
 
 ## Database schema
 
-Database name: `ngnt-geigercounter`. `dbinit.sql` creates and fills it by that name, so `MARIADB_DATABASE` in `.env` must stay `ngnt-geigercounter`.
+Database name: `ngnt-geigercounter`. `dbinit.sql` creates and fills it by that name, so `DB_NAME` in `.env` must stay `ngnt-geigercounter`.
 
 ### `users` table
 
