@@ -33,7 +33,7 @@ def test_the_error_messages_name_the_fields_as_the_admin_form_labels_them(app_in
 
 def test_the_e2e_rate_limits_are_the_apps():
     app_src = (ROOT / 'app' / 'app.py').read_text()
-    limits = dict(re.findall(r"@app\.route\('([^']+)'.*\n@limiter\.limit\(\"(\d+)/minute\"", app_src))
+    limits = dict(re.findall(r"""@app\.route\(['"]([^'"]+)['"].*\n@limiter\.limit\(\s*['"](\d+)/minute""", app_src))
     spec = (ROOT / 'e2e' / 'tests' / 'limits.spec.ts').read_text()
     assert dict(re.findall(r"\['(/[\w-]+)', (\d+),", spec)) == limits
     assert len(limits) == 3

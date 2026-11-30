@@ -70,7 +70,7 @@ def walk(app_instance):
 
 def _actions(view):
     """The `action` values of the forms on the page the view renders (they post back to it)."""
-    template = re.search(r"render_template\('([\w.]+)'", inspect.getsource(view)).group(1)
+    template = re.search(r"""render_template\(\s*['"]([\w.]+)['"]""", inspect.getsource(view)).group(1)
     return re.findall(r'name="action" value="(\w+)"', (TEMPLATES / template).read_text())
 
 
