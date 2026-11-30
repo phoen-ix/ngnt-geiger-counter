@@ -11,10 +11,10 @@
     "lint": "tsc && eslint ."
   },
   "devDependencies": {
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
-    "eslint": "^10.15.0",
+    "eslint": "^10.16.0",
     "typescript": "~6.0.3",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.74.0"
   }
 }
