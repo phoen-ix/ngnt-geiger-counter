@@ -33,7 +33,7 @@ jobs:
         run: pip install --require-hashes --no-deps --no-cache-dir -r requirements-dev.lock
 
       - name: Lint
-        run: ruff check .
+        run: ruff check . && ruff format --check .
 
       - name: Test
         run: python -m pytest

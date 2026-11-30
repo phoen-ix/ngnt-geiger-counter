@@ -239,7 +239,7 @@ The test suite runs on the host (no Docker needed) and uses mocked DB connection
 ```bash
 cd ngnt-geiger-dockerized
 pip install --require-hashes --no-deps -r requirements-dev.lock
-ruff check .
+ruff check . && ruff format --check .   # ruff format . rewrites
 python -m pytest -v
 ```
 

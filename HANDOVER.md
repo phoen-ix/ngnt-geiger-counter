@@ -27,7 +27,7 @@ The project lives at: https://github.com/phoen-ix/ngnt-geiger-counter
 | Admin page | Done | Global settings, SMTP config, user management |
 | Device provisioning | Done | Web UI → Mosquitto auto-reload (replaces add-device.sh) |
 | Password reset | Done | Token-based, email via SMTP |
-| Test suite | Done | pytest, mocked DB, no external deps; ruff lint (`ruff.toml`) in CI |
+| Test suite | Done | pytest, mocked DB, no external deps; ruff lint and format check (`ruff.toml`) in CI |
 | E2E suite | Done | Playwright in `ngnt-geiger-dockerized/e2e/tests/` against the whole stack (+ Mailpit), `scripts/e2e.sh`; `e2e/COVERAGE.md`, the hand-overs in `tests/usecases/` (`e2e/COVERAGE.c.md`) |
 | Docs screenshot tour | Done | Playwright in `ngnt-geiger-dockerized/e2e/docs/`, run by `ngnt-geiger-dockerized/scripts/docs-screenshots.sh` (README "Screenshots") |
 | MQTT over TLS | Done | Self-signed certs, `setInsecure()` on ESP8266, ports 8883 (TLS) + 1883 (plain: the subscriber; on the host 127.0.0.1:2883 unless `.env` opens it) |
