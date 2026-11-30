@@ -154,7 +154,7 @@ services:
     container_name: ngnt-geiger-subscriber
     restart: unless-stopped
     logging: *logging
-    # Runs as its own unprivileged user and writes nothing. It mails the dose-rate alert with
+    # Runs as uid 1000 and writes nothing. It mails the dose-rate alert with
     # the web app's app/mailer.py (read-only, on PYTHONPATH).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]

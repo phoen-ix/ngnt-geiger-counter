@@ -1,9 +1,8 @@
 FROM python:3.15.2-slim-trixie
 
 COPY scripts/pm2/requirements.txt /opt/requirements.txt
-RUN pip install --no-cache-dir -r /opt/requirements.txt && \
-    useradd -r -s /usr/sbin/nologin subscriber
+RUN pip install --no-cache-dir -r /opt/requirements.txt
 
-USER subscriber
+USER 1000:1000
 
 CMD ["python3", "/opt/scripts/mqtt_bro_impulses.py"]
