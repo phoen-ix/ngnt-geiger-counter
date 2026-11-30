@@ -16,101 +16,101 @@
 # (e2e only) catches the password-reset mail. Tear down with
 # `down -v --remove-orphans --rmi local`.
 services:
-    ngnt-geiger-flask:
-        container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-flask
-        ports: !override
-            - 127.0.0.1:${E2E_WEB_PORT:-1880}:8000
-        volumes: !override
-            - ./app:/src:ro
-            - flask-data:/app/data
-            - mosquitto-config:/app/mosquitto-config
-        depends_on: !override
-            ngnt-geiger-mariadb:
-                condition: service_healthy
-        healthcheck:
-            test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
-            interval: 2s
-            timeout: 5s
-            retries: 60
-        restart: "no"
+  ngnt-geiger-flask:
+    container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-flask
+    ports: !override
+      - 127.0.0.1:${E2E_WEB_PORT:-1880}:8000
+    volumes: !override
+      - ./app:/src:ro
+      - flask-data:/app/data
+      - mosquitto-config:/app/mosquitto-config
+    depends_on: !override
+      ngnt-geiger-mariadb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    restart: "no"
 
-    ngnt-geiger-mariadb:
-        container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-mariadb
-        volumes: !override
-            - mariadb:/var/lib/mysql
-            - ./dbinit.sql:/docker-entrypoint-initdb.d/init.sql:ro
-            - ./config/mariadb/event-scheduler.cnf:/etc/mysql/conf.d/event-scheduler.cnf:ro
-        healthcheck:
-            test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-            interval: 2s
-            timeout: 5s
-            retries: 90
-        restart: "no"
+  ngnt-geiger-mariadb:
+    container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-mariadb
+    volumes: !override
+      - mariadb:/var/lib/mysql
+      - ./dbinit.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./config/mariadb/event-scheduler.cnf:/etc/mysql/conf.d/event-scheduler.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      timeout: 5s
+      retries: 90
+    restart: "no"
 
-    ngnt-geiger-mosquitto:
-        container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-mosquitto
-        ports: !override
-            - 127.0.0.1:${E2E_MQTT_PORT:-1888}:8883
-        volumes: !override
-            # nocopy, and started after Flask (depends_on below): the image's
-            # /mosquitto/config belongs to mosquitto's uid 1883 and must not be copied
-            # into the fresh volume. Flask's container creates it first, owned by its
-            # uid 1000 like the image's /app/mosquitto-config, so it can write
-            # devices.conf and .reload there.
-            - type: volume
-              source: mosquitto-config
-              target: /mosquitto/config
-              volume:
-                  nocopy: true
-            - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
-            - ./config/mosquitto/acls:/mosquitto/config/acls:ro
-            - ./config/mosquitto/conf.d:/mosquitto/config/conf.d:ro
-            - mosquitto-log:/mosquitto/log
-            - mosquitto-data:/mosquitto/data
-            - mosquitto-certs:/mosquitto/certs
-            - ./scripts/mosquitto/docker-entrypoint.sh:/docker-entrypoint.sh:ro
-        depends_on:
-            ngnt-geiger-flask:
-                condition: service_healthy
-        healthcheck:
-            # The TLS listener is up and the subscriber's account works.
-            test: ["CMD-SHELL", "mosquitto_pub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --insecure -u \"$$MQTT_PYTHON_USER\" -P \"$$MQTT_PYTHON_USERPW\" -t /healthcheck -n"]
-            interval: 2s
-            timeout: 5s
-            retries: 30
-        restart: "no"
+  ngnt-geiger-mosquitto:
+    container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-mosquitto
+    ports: !override
+      - 127.0.0.1:${E2E_MQTT_PORT:-1888}:8883
+    volumes: !override
+      # nocopy, and started after Flask (depends_on below): the image's
+      # /mosquitto/config belongs to mosquitto's uid 1883 and must not be copied
+      # into the fresh volume. Flask's container creates it first, owned by its
+      # uid 1000 like the image's /app/mosquitto-config, so it can write
+      # devices.conf and .reload there.
+      - type: volume
+        source: mosquitto-config
+        target: /mosquitto/config
+        volume:
+          nocopy: true
+      - ./config/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./config/mosquitto/acls:/mosquitto/config/acls:ro
+      - ./config/mosquitto/conf.d:/mosquitto/config/conf.d:ro
+      - mosquitto-log:/mosquitto/log
+      - mosquitto-data:/mosquitto/data
+      - mosquitto-certs:/mosquitto/certs
+      - ./scripts/mosquitto/docker-entrypoint.sh:/docker-entrypoint.sh:ro
+    depends_on:
+      ngnt-geiger-flask:
+        condition: service_healthy
+    healthcheck:
+      # The TLS listener is up and the subscriber's account works.
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --insecure -u \"$$MQTT_PYTHON_USER\" -P \"$$MQTT_PYTHON_USERPW\" -t /healthcheck -n"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+    restart: "no"
 
-    ngnt-geiger-subscriber:
-        container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-subscriber
-        depends_on: !override
-            ngnt-geiger-mariadb:
-                condition: service_healthy
-            ngnt-geiger-mosquitto:
-                condition: service_healthy
-        restart: "no"
+  ngnt-geiger-subscriber:
+    container_name: ${COMPOSE_PROJECT_NAME}-ngnt-geiger-subscriber
+    depends_on: !override
+      ngnt-geiger-mariadb:
+        condition: service_healthy
+      ngnt-geiger-mosquitto:
+        condition: service_healthy
+    restart: "no"
 
-    mailpit:
-        image: axllent/mailpit:v1.34.0
-        container_name: ${COMPOSE_PROJECT_NAME}-mailpit
-        ports:
-            - 127.0.0.1:${E2E_MAIL_PORT:-1885}:8025
-        networks:
-            ngnt-geiger-network:
-                aliases:
-                    - mailpit
-        restart: "no"
+  mailpit:
+    image: axllent/mailpit:v1.34.0
+    container_name: ${COMPOSE_PROJECT_NAME}-mailpit
+    ports:
+      - 127.0.0.1:${E2E_MAIL_PORT:-1885}:8025
+    networks:
+      ngnt-geiger-network:
+        aliases:
+          - mailpit
+    restart: "no"
 
 networks:
-    ngnt-geiger-network: !override
-        driver: bridge
-        ipam:
-            config:
-                - subnet: ${IPV4_NETWORK}.0/24
+  ngnt-geiger-network: !override
+    driver: bridge
+    ipam:
+      config:
+        - subnet: ${IPV4_NETWORK}.0/24
 
 volumes:
-    mariadb:
-    flask-data:
-    mosquitto-config:
-    mosquitto-log:
-    mosquitto-data:
-    mosquitto-certs:
+  mariadb:
+  flask-data:
+  mosquitto-config:
+  mosquitto-log:
+  mosquitto-data:
+  mosquitto-certs:
