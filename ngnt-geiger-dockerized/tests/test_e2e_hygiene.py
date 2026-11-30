@@ -185,7 +185,7 @@ def test_every_allowlisted_use_has_a_reason():
 def test_every_spec_runs_in_exactly_one_playwright_project():
     # A hand list in testMatch let a new spec file match no project and never run.
     config = (E2E / "playwright.config.ts").read_text()
-    projects = re.findall(r"\{ name: '(\w+)', testMatch: ('[^']+'|/[^/]+/)(?:, testIgnore: (/[^/]+/))?", config)
+    projects = re.findall(r"\{\s*name: '(\w+)',\s*testMatch: ('[^']+'|/[^/]+/)(?:,\s*testIgnore: (/[^/]+/))?", config)
     assert len(projects) >= 4, projects
 
     # Playwright reads a glob as `**/<glob>` and a regex against the whole path.
