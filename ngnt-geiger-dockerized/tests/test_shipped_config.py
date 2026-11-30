@@ -14,7 +14,7 @@ COMPOSE = (ROOT / 'docker-compose.yml').read_text()
 
 
 def _service(name):
-    return COMPOSE.split(f'\n    {name}:\n', 1)[1].split('\n\n', 1)[0]
+    return COMPOSE.split(f'\n  {name}:\n', 1)[1].split('\n\n', 1)[0]
 
 
 def _defaults(block):
