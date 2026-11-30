@@ -6,7 +6,7 @@ import { ADMIN_STATE, BASE, addReadings, createDevice, createUser, expect, flash
 
 test.describe.configure({ mode: 'serial' })
 
-const DEFAULTS: Record<string, string> = {
+const DEFAULTS = {
   'Base URL': BASE,
   'Display Timezone': 'Europe/Vienna',
   'Offline Timeout (minutes)': '5',
@@ -117,7 +117,7 @@ test('invalid settings are refused, nothing is saved and nobody is locked out', 
     ['Display Timezone', 'Mars/Olympus_Mons', 'Display Timezone must be a timezone name such as Europe/Vienna.'],
     ['Display Timezone', '', 'Display Timezone must be a timezone name such as Europe/Vienna.'],
     ['Base URL', `https://geiger.e2e.example/${'x'.repeat(250)}`, 'Base URL can be at most 255 characters.'],
-  ]) {
+  ] as const) {
     await saveSettings(admin, { [label]: value })
     await expect(flash(admin)).toHaveText(message)
     await admin.goto('/admin')
@@ -159,7 +159,7 @@ test('SMTP settings are saved and shown again; the password never comes back to 
   await page.getByLabel('SMTP Port').fill('')
   await page.getByRole('button', { name: 'Save SMTP' }).click()
   await expect(flash(page)).toHaveText('SMTP Port must be a port number (1-65535).')
-  await expect(page.getByLabel('SMTP Port')).toHaveValue(before['SMTP Port'])
+  await expect(page.getByLabel('SMTP Port')).toHaveValue(before['SMTP Port']!)
   // It goes into the SMTP EHLO line as is.
   await page.getByLabel('EHLO Name').fill('mx geiger')
   await page.getByRole('button', { name: 'Save SMTP' }).click()

@@ -11,7 +11,7 @@ import { BASE, PASSWORD, createUser, expect, flash, submitForm, test, uid } from
 /** Posts `form` to `path` 4 x `limit` times in a row from one address; the answers. */
 async function burst(path: string, limit: number, form: Record<string, string>) {
   const api = await request.newContext({ baseURL: BASE })
-  const token = /name="csrf_token" value="([^"]+)"/.exec(await (await api.get(path)).text())![1]
+  const token = /name="csrf_token" value="([^"]+)"/.exec(await (await api.get(path)).text())![1]!
   const answers: { status: number; text: string }[] = []
   for (let i = 0; i < 4 * limit; i++) {
     const res = await api.post(path, { form: { csrf_token: token, ...form }, maxRedirects: 0 })
@@ -29,7 +29,7 @@ for (const [path, limit, form] of [
   test(`POST ${path} answers 429 after ${limit} a minute`, async () => {
     const refused = (await burst(path, limit, form)).filter((a) => a.status === 429)
     expect(refused.length).toBeGreaterThan(0)
-    expect(refused[0].text).toContain('Too Many Requests')
+    expect(refused[0]?.text).toContain('Too Many Requests')
   })
 }
 

@@ -53,8 +53,8 @@ All web-app work happens in `ngnt-geiger-dockerized/`.
   and account, so a test's own accounts never meet them; only registering (5/min per address, one address for the
   whole suite) waits out a 429 (`auth.spec.ts`). Specs that change site-wide settings belong in `global.spec.ts` (runs alone, restores
   the defaults); `limits.spec.ts` runs last; every other spec runs in `main` without being listed. `repeat.spec.ts`
-  does each repeatable action twice in a row. `scripts/e2e.sh` first type-checks and lints `e2e/` (`npm run lint`:
-  `tsc` + `no-floating-promises`).
+  does each repeatable action twice in a row. `scripts/e2e.sh` first type-checks and lints `e2e/` (`npm run typecheck`:
+  TypeScript 7 on the fleet's strict `tsconfig.base.json`; `npm run lint`: ESLint).
 - Use cases (`e2e/tests/usecases/`, `e2e/COVERAGE.c.md`): one hand-over per test, followed to the last person.
   Everyone logs in through the form in their own browser (`browserOf`, the admin too), what is handed over is what
   is used (the password file, the mail, the counter's MAC and pepper), and a spec imports only `./lib`: no SQL,

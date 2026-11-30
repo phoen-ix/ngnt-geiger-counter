@@ -1,0 +1,23 @@
+// fleet-copy: .fleet@7c02339 templates/node/tsconfig.base.json
+// The one strict base (~/repos/.fleet/STANDARDS.md). Bundled packages (vite, tsdown) use it as is; packages that tsc
+// builds for Node override "module": "nodenext" and "moduleResolution": "nodenext" (and "noEmit": false) in their own
+// tsconfig.json.
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "lib": ["ES2024"],
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "noEmit": true
+  }
+}

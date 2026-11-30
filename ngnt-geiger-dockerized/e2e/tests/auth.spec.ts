@@ -85,7 +85,7 @@ test.describe('register', () => {
 test.describe('sign in and out', () => {
   test('a wrong password or an unknown user gets the same message', async ({ page }) => {
     const user = createUser()
-    for (const [username, password] of [[user.username, 'not-the-password'], [`nobody_${uid()}`, PASSWORD]]) {
+    for (const [username, password] of [[user.username, 'not-the-password'], [`nobody_${uid()}`, PASSWORD]] as const) {
       await submitForm(page, '/login', { Username: username, Password: password }, 'Login')
       await expect(page).toHaveURL(/\/login$/)
       await expect(flash(page)).toHaveText('Invalid username or password.')
@@ -196,7 +196,7 @@ test.describe('password reset', () => {
     for (const [pw, pw2, message] of [
       ['12345', '12345', 'Password must be at least 6 characters.'],
       ['long-enough', 'different-one', 'Passwords do not match.'],
-    ]) {
+    ] as const) {
       await page.goto(`/reset-password/${token}`)
       await page.getByLabel('New password', { exact: true }).fill(pw)
       await page.getByLabel('Confirm new password').fill(pw2)

@@ -70,7 +70,7 @@ test('change the password twice in a row; only the last one signs in', async ({ 
   const user = createUser()
   const account = await open(await signIn(user.username))
   await account.goto('/account')
-  const passwords = [`first-${uid()}`, `second-${uid()}`]
+  const passwords = [`first-${uid()}`, `second-${uid()}`] as const
   let current = PASSWORD
   for (const next of passwords) {
     await account.getByLabel('Current password').fill(current)
@@ -82,7 +82,7 @@ test('change the password twice in a row; only the last one signs in', async ({ 
     current = next
   }
   expect(sql(`SELECT pw_version FROM users WHERE id = ${user.id};`)).toBe('2')
-  for (const [password, message] of [[PASSWORD, 'Invalid username or password.'], [passwords[0], 'Invalid username or password.'], [passwords[1], 'Logged in.']]) {
+  for (const [password, message] of [[PASSWORD, 'Invalid username or password.'], [passwords[0], 'Invalid username or password.'], [passwords[1], 'Logged in.']] as const) {
     await submitForm(page, '/login', { Username: user.username, Password: password }, 'Login')
     await expect(flash(page)).toHaveText(message)
   }
@@ -99,13 +99,13 @@ test('two reset mails: the newer link sets the password, the older one is dead a
   expect(links[1]).not.toBe(links[0])
 
   const newPassword = `new-${uid()}`
-  await page.goto(links[1])
+  await page.goto(links[1]!)
   await page.getByLabel('New password', { exact: true }).fill(newPassword)
   await page.getByLabel('Confirm new password').fill(newPassword)
   await page.getByRole('button', { name: 'Reset Password' }).click()
   await expect(flash(page)).toHaveText('Password reset. Please log in.')
 
-  await page.goto(links[0])
+  await page.goto(links[0]!)
   await expect(page).toHaveURL(/\/login$/)
   await expect(flash(page)).toHaveText('Invalid or expired reset link.')
 })

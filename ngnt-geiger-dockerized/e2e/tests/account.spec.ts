@@ -50,7 +50,7 @@ test('change the password: wrong current, too short and mismatched are refused',
     ['not-the-password', 'new-password-1', 'new-password-1', 'Current password is incorrect.'],
     [PASSWORD, '12345', '12345', 'New password must be at least 6 characters.'],
     [PASSWORD, 'new-password-1', 'new-password-2', 'New passwords do not match.'],
-  ]) {
+  ] as const) {
     await page.goto('/account')
     await page.getByLabel('Current password').fill(current)
     await page.getByLabel('New password', { exact: true }).fill(next)

@@ -12,7 +12,7 @@ const FROM = 'geiger@geiger-e2e.example'
 test('U1 the first admin signs in with the password from data/app/ and sets their own; the file goes, the old one is refused', async ({ browserOf }) => {
   const file = adminPasswordFile()
   expect(file, 'data/app/admin_initial_password.txt').not.toBeNull()
-  const first = { username: /^Username: (.+)$/m.exec(file!)![1], password: /^Password: (.+)$/m.exec(file!)![1] }
+  const first = { username: /^Username: (.+)$/m.exec(file!)![1]!, password: /^Password: (.+)$/m.exec(file!)![1]! }
 
   const admin = await browserOf(first)
   await expect(nav(admin).getByRole('link', { name: 'Admin' })).toBeVisible()
@@ -59,8 +59,8 @@ test('U2 the mail server and Base URL the admin types in carry a reset mail; the
   await askForReset()
   const mails = await inboxOf(person.email)
   expect(mails).toHaveLength(1)
-  expect(mails[0].from).toBe(FROM)
-  const link = linkIn(mails[0].text)
+  expect(mails[0]?.from).toBe(FROM)
+  const link = linkIn(mails[0]!.text)
   expect(link.startsWith(`${SITE_URL}/reset-password/`), link).toBe(true)
 
   const chosen = { username: person.username, password: `chosen-${uid()}` }

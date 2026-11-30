@@ -110,7 +110,7 @@ test('a user cannot open or post to the admin page', async ({ open }) => {
   const settings = () => sql("SELECT GROUP_CONCAT(`key`, '=', `value` ORDER BY `key`) FROM settings;")
   const before = settings()
   const api = await request.newContext({ baseURL: BASE, storageState: USER_STATE })
-  const token = /name="csrf_token" value="([^"]+)"/.exec(await (await api.get('/account')).text())![1]
+  const token = /name="csrf_token" value="([^"]+)"/.exec(await (await api.get('/account')).text())![1]!
   for (const form of [
     { action: 'set_role', target_user_id: String(victim.id), role: 'admin' },
     { action: 'set_public', target_user_id: String(victim.id), public: '1' },

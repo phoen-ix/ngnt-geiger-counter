@@ -101,7 +101,8 @@ test('malformed messages are skipped and the next reading is stored', async ({ o
 test("a counter can neither publish on another counter's topic nor read the others' readings", async ({ open }) => {
   const user = createUser()
   const page = await open(await signIn(user.username))
-  const [a, b] = [randomMac(), randomMac()].map((mac) => ({ mac, ...mqttCredentials(mac, user.pepper!) }))
+  const device = (mac: string) => ({ mac, ...mqttCredentials(mac, user.pepper!) })
+  const [a, b] = [device(randomMac()), device(randomMac())]
   for (const dev of [a, b]) {
     await page.goto('/devices')
     await page.getByLabel('MAC Address').fill(dev.mac)

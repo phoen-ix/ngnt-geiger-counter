@@ -112,8 +112,8 @@ test('U6 the alert threshold an owner sets on Devices turns a guest\'s dose-rate
   await expect(dose).toHaveClass(/orange/)
   const crossed = await inboxOf(owner.email)
   expect(crossed).toHaveLength(1)
-  expect(crossed[0].text).toContain(`${name} measured 0.1425 µSv/h`)
-  expect(crossed[0].text).toContain('alert threshold of 0.1 µSv/h')
+  expect(crossed[0]?.text).toContain(`${name} measured 0.1425 µSv/h`)
+  expect(crossed[0]?.text).toContain('alert threshold of 0.1 µSv/h')
 
   await reads(30, '0.1710') // still above: no second mail
   await expect(dose).toHaveClass(/orange/)
@@ -125,7 +125,7 @@ test('U6 the alert threshold an owner sets on Devices turns a guest\'s dose-rate
   await expect(dose).toHaveClass(/orange/)
   const again = await inboxOf(owner.email, 2)
   expect(again).toHaveLength(2)
-  expect(again[0].text).toContain(`${name} measured 0.1140 µSv/h`)
+  expect(again[0]?.text).toContain(`${name} measured 0.1140 µSv/h`)
 
   await alert.fill('')
   await rowOf(page, counter.id).getByRole('button', { name: 'Save' }).click()

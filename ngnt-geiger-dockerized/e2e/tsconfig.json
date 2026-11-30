@@ -1,14 +1,9 @@
 {
-  // Type check only (npm run lint): Playwright runs the TypeScript itself.
+  // Type check only (npm run typecheck): Playwright runs the TypeScript itself.
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "es2023",
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "lib": ["es2023", "dom"],
-    "types": ["node"],
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true
+    "lib": ["ES2024", "DOM"],
+    "types": ["node"]
   },
   "include": ["*.ts", "tests", "docs"]
 }
