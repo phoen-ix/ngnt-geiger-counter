@@ -33,3 +33,12 @@ ngnt-geiger-dockerized/volumes/volumes/
 # ── Python ───────────────────────────────────────────────────────────────────
 __pycache__/
 *.pyc
+
+# Secrets, envs, test and coverage output (fleet STANDARDS.md)
+.env
+.venv/
+.coverage
+htmlcov/
+coverage/
+test-results/
+playwright-report/
