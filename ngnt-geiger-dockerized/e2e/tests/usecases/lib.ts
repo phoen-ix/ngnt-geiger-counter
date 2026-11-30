@@ -1,13 +1,29 @@
-import { execFileSync, spawn } from 'node:child_process'
-import { once } from 'node:events'
-import { randomBytes } from 'node:crypto'
+import { execFileSync, spawn } from 'node:child_process';
+import { once } from 'node:events';
+import { randomBytes } from 'node:crypto';
 
-import type { Page } from '@playwright/test'
+import type { Page } from '@playwright/test';
 
 import {
-  BASE, CONTAINER, MAIL, PASSWORD, addReadings, createDevice, createUser, expect, flash, mqttCredentials, mqttPublish, q,
-  randomMac, resetLink, sql, test as base, uid, type User,
-} from '../support'
+  BASE,
+  CONTAINER,
+  MAIL,
+  PASSWORD,
+  addReadings,
+  createDevice,
+  createUser,
+  expect,
+  flash,
+  mqttCredentials,
+  mqttPublish,
+  q,
+  randomMac,
+  resetLink,
+  sql,
+  test as base,
+  uid,
+  type User,
+} from '../support';
 
 /* Use cases: a chain in which one person hands something to another - an
  * account, a password file, a mailed link, a pepper, a setting - and the next
@@ -31,77 +47,87 @@ import {
  *   come from `given` below. A Geiger counter is a program, not a person: what
  *   Mosquitto lets it do is what it sees (`aCounter`). */
 
-export { expect, flash, uid }
+export { expect, flash, uid };
 
 /** The site's address, as the admin types it into Base URL. */
-export const SITE_URL = BASE
+export const SITE_URL = BASE;
 
-export type Person = { username: string; password: string }
+export type Person = { username: string; password: string };
 
 /** The bootstrap admin, once the first-run use case gave it PASSWORD. */
-export const THE_ADMIN: Person = { username: 'admin', password: PASSWORD }
+export const THE_ADMIN: Person = { username: 'admin', password: PASSWORD };
 
-export const nav = (page: Page) => page.getByRole('navigation')
+export const nav = (page: Page) => page.getByRole('navigation');
 
 /** Fills in the login form and presses Login; what happens next is the test's to say. */
 export async function tryToLogIn(page: Page, who: Person) {
-  await page.goto('/login')
-  await page.getByLabel('Username').fill(who.username)
-  await page.getByLabel('Password', { exact: true }).fill(who.password)
-  await page.getByRole('button', { name: 'Login', exact: true }).click()
+  await page.goto('/login');
+  await page.getByLabel('Username').fill(who.username);
+  await page.getByLabel('Password', { exact: true }).fill(who.password);
+  await page.getByRole('button', { name: 'Login', exact: true }).click();
 }
 
 export async function logIn(page: Page, who: Person) {
-  await tryToLogIn(page, who)
-  await expect(flash(page)).toHaveText('Logged in.')
+  await tryToLogIn(page, who);
+  await expect(flash(page)).toHaveText('Logged in.');
 }
 
 export const test = base.extend<{
   /** A person's own browser - their own cookies - logged in through the form when `who` is given. */
-  browserOf: (who?: Person) => Promise<Page>
+  browserOf: (who?: Person) => Promise<Page>;
 }>({
   browserOf: async ({ open }, use) => {
     await use(async (who) => {
-      const page = await open()
-      if (who) await logIn(page, who)
-      return page
-    })
+      const page = await open();
+      if (who) await logIn(page, who);
+      return page;
+    });
   },
-})
+});
 
-const PASSWORD_FILE = '/app/data/admin_initial_password.txt'
+const PASSWORD_FILE = '/app/data/admin_initial_password.txt';
 
 /** data/app/admin_initial_password.txt as the operator reads it on the server; null once it is gone. */
 export function adminPasswordFile(): string | null {
   try {
-    return execFileSync('docker', ['exec', CONTAINER.flask, 'sh', '-c', 'test -e "$0" || exit 3; cat "$0"', PASSWORD_FILE], {
-      stdio: ['ignore', 'pipe', 'pipe'],
-    }).toString()
+    return execFileSync(
+      'docker',
+      ['exec', CONTAINER.flask, 'sh', '-c', 'test -e "$0" || exit 3; cat "$0"', PASSWORD_FILE],
+      {
+        stdio: ['ignore', 'pipe', 'pipe'],
+      },
+    ).toString();
   } catch (e) {
-    if ((e as { status?: number }).status === 3) return null
-    throw e
+    if ((e as { status?: number }).status === 3) return null;
+    throw e;
   }
 }
 
 /** The mails to `to`, newest first, once `count` have come: what that person finds in their inbox. */
 export async function inboxOf(to: string, count = 1): Promise<{ from: string; text: string }[]> {
-  let found: { ID: string; From: { Address: string } }[] = []
+  let found: { ID: string; From: { Address: string } }[] = [];
   await expect
-    .poll(async () => {
-      const res = await fetch(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)
-      found = (await res.json()).messages ?? []
-      return found.length
-    }, { message: `mail to ${to}` })
-    .toBeGreaterThanOrEqual(count)
+    .poll(
+      async () => {
+        const res = await fetch(`${MAIL}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`);
+        found = (await res.json()).messages ?? [];
+        return found.length;
+      },
+      { message: `mail to ${to}` },
+    )
+    .toBeGreaterThanOrEqual(count);
   return Promise.all(
-    found.map(async (m) => ({ from: m.From.Address, text: (await (await fetch(`${MAIL}/api/v1/message/${m.ID}`)).json()).Text })),
-  )
+    found.map(async (m) => ({
+      from: m.From.Address,
+      text: (await (await fetch(`${MAIL}/api/v1/message/${m.ID}`)).json()).Text,
+    })),
+  );
 }
 
 /** The reset link in a mail, as the person clicks it. */
-export const linkIn = resetLink
+export const linkIn = resetLink;
 
-const utcNow = () => new Date().toISOString().slice(0, 19).replace('T', ' ')
+const utcNow = () => new Date().toISOString().slice(0, 19).replace('T', ' ');
 
 /** A Geiger counter on its owner's desk: the MAC on its label and the pepper on
  * its screen - the firmware makes one up (8 hex digits) unless the owner typed
@@ -109,18 +135,26 @@ const utcNow = () => new Date().toISOString().slice(0, 19).replace('T', ' ')
  * the firmware derives from those two, and retries every second until let in
  * (Mosquitto reads new logins every 5 s). */
 export function aCounter(pepper = randomBytes(4).toString('hex')) {
-  const mac = randomMac()
-  const { id, password } = mqttCredentials(mac, pepper)
-  const topic = `/${id}/impulses`
-  const connected = { id, status: 'connected' }
+  const mac = randomMac();
+  const { id, password } = mqttCredentials(mac, pepper);
+  const topic = `/${id}/impulses`;
+  const connected = { id, status: 'connected' };
   /** It reconnects until let in, says "connected", sends a reading of `cpm` if given, and disconnects. */
   const connects = (cpm?: number) =>
     expect
-      .poll(() => mqttPublish(id, password, cpm == null ? [connected] : [connected, { id, ts: utcNow(), cpm, usvh: +(cpm * 0.0057).toFixed(4) }]).ok, {
-        message: `${id} let in`,
-        intervals: [1_000],
-      })
-      .toBe(true)
+      .poll(
+        () =>
+          mqttPublish(
+            id,
+            password,
+            cpm == null ? [connected] : [connected, { id, ts: utcNow(), cpm, usvh: +(cpm * 0.0057).toFixed(4) }],
+          ).ok,
+        {
+          message: `${id} let in`,
+          intervals: [1_000],
+        },
+      )
+      .toBe(true);
   return {
     mac,
     pepper,
@@ -134,27 +168,49 @@ export function aCounter(pepper = randomBytes(4).toString('hex')) {
     /** Switched on and left on: once let in (it says "connected" then), it holds a connection
      * with the firmware's last will ("offline" on its own topic) until `powerCut()`. */
     async switchOn() {
-      await connects()
+      await connects();
       // A terminal (-t): into a pipe the client's log comes only when it exits.
       const sub = spawn('docker', [
-        'exec', '-t', CONTAINER.mosquitto, 'sh', '-c', 'echo $$; exec mosquitto_sub "$@"', 'sh',
-        '-h', 'localhost', '-p', '8883', '--cafile', '/mosquitto/certs/ca.crt', '--insecure', '-d',
-        '-u', id, '-P', password, '-t', topic, '--will-topic', topic, '--will-payload', JSON.stringify({ id, status: 'offline' }),
-      ])
-      let log = ''
-      sub.stdout.on('data', (d) => (log += d))
-      const exited = once(sub, 'exit')
-      await expect.poll(() => log, { message: `${id} connected with its last will` }).toContain('received SUBACK')
+        'exec',
+        '-t',
+        CONTAINER.mosquitto,
+        'sh',
+        '-c',
+        'echo $$; exec mosquitto_sub "$@"',
+        'sh',
+        '-h',
+        'localhost',
+        '-p',
+        '8883',
+        '--cafile',
+        '/mosquitto/certs/ca.crt',
+        '--insecure',
+        '-d',
+        '-u',
+        id,
+        '-P',
+        password,
+        '-t',
+        topic,
+        '--will-topic',
+        topic,
+        '--will-payload',
+        JSON.stringify({ id, status: 'offline' }),
+      ]);
+      let log = '';
+      sub.stdout.on('data', (d) => (log += d));
+      const exited = once(sub, 'exit');
+      await expect.poll(() => log, { message: `${id} connected with its last will` }).toContain('received SUBACK');
       return {
         /** The power goes: the connection drops without a goodbye, so the broker publishes the last will. */
         async powerCut() {
-          expect(sub.exitCode, `${id} still connected when the power went`).toBeNull()
-          execFileSync('docker', ['exec', CONTAINER.mosquitto, 'kill', '-9', /^\d+/.exec(log)![0]])
-          await exited
+          expect(sub.exitCode, `${id} still connected when the power went`).toBeNull();
+          execFileSync('docker', ['exec', CONTAINER.mosquitto, 'kill', '-9', /^\d+/.exec(log)![0]]);
+          await exited;
         },
-      }
+      };
     },
-  }
+  };
 }
 
 /** Background facts, made with SQL: what a use case needs but is not about.
@@ -167,11 +223,18 @@ export const given = {
   }),
   /** A counter `owner` has had for a while: its row, status and a reading as the subscriber
    * writes them, `minutesAgo` 1. It has no login in Mosquitto. */
-  counter(owner: User, opts: { status?: 'online' | 'offline'; lastSeenMinutesAgo?: number; lastSeenAt?: string; cpm?: number } = {}) {
-    const dev = createDevice(owner, { name: `Counter ${uid()}`, status: opts.status, lastSeenMinutesAgo: opts.lastSeenMinutesAgo })
-    if (opts.lastSeenAt) sql(`UPDATE devices SET last_seen = ${q(opts.lastSeenAt)} WHERE device_id = ${q(dev.id)};`)
-    if (opts.cpm != null) addReadings(dev.id, [{ minutesAgo: 1, cpm: opts.cpm }])
-    return dev as typeof dev & { name: string }
+  counter(
+    owner: User,
+    opts: { status?: 'online' | 'offline'; lastSeenMinutesAgo?: number; lastSeenAt?: string; cpm?: number } = {},
+  ) {
+    const dev = createDevice(owner, {
+      name: `Counter ${uid()}`,
+      status: opts.status,
+      lastSeenMinutesAgo: opts.lastSeenMinutesAgo,
+    });
+    if (opts.lastSeenAt) sql(`UPDATE devices SET last_seen = ${q(opts.lastSeenAt)} WHERE device_id = ${q(dev.id)};`);
+    if (opts.cpm != null) addReadings(dev.id, [{ minutesAgo: 1, cpm: opts.cpm }]);
+    return dev as typeof dev & { name: string };
   },
   /** Someone else's public counter: the dashboard lists the counters to pick from once two are visible. */
   publicCounter: () => createDevice(createUser({ public: true })),
@@ -184,7 +247,7 @@ export const given = {
           .join(', ') +
         ' ON DUPLICATE KEY UPDATE `value` = VALUES(`value`);',
     ),
-}
+};
 
 const SETTINGS = {
   display_timezone: 'Europe/Vienna',
@@ -192,4 +255,4 @@ const SETTINGS = {
   default_alert_threshold: '0.5',
   session_timeout_minutes: '1440',
   registration_enabled: '1',
-}
+};

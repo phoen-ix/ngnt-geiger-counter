@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 /* The docs tour (./docs): one screenshot per screen of a seeded demo stack,
  * and a render check of every page it visits. Run it through
@@ -31,4 +31,4 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     trace: 'off',
   },
-})
+});

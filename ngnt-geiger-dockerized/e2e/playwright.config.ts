@@ -1,4 +1,4 @@
-import { defineConfig, devices } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test';
 
 /* The e2e suite (./tests): every route as every role, and journeys per feature
  * against the whole stack (Flask, MariaDB, Mosquitto, the subscriber, Mailpit).
@@ -12,7 +12,7 @@ import { defineConfig, devices } from '@playwright/test'
  * devices) -> `global` (the specs that change site-wide settings, one test at a
  * time) -> `limits` (runs into the rate limits; last, as every browser shares
  * one IP). */
-const ci = Boolean(process.env.CI)
+const ci = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: './tests',
@@ -24,7 +24,10 @@ export default defineConfig({
   // A test that passes only on its retry is a failure: the retry keeps its trace.
   failOnFlakyTests: !!process.env.CI,
   forbidOnly: ci,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: `${process.env.E2E_ARTIFACTS ?? '.'}/playwright-report` }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: `${process.env.E2E_ARTIFACTS ?? '.'}/playwright-report` }],
+  ],
   outputDir: `${process.env.E2E_ARTIFACTS ?? '.'}/test-results`,
   use: {
     ...devices['Desktop Chrome'],
@@ -41,9 +44,14 @@ export default defineConfig({
     { name: 'firstrun', testMatch: 'first-run.spec.ts' },
     { name: 'setup', testMatch: 'setup.ts', dependencies: ['firstrun'] },
     // Every other spec, use cases included: a new file runs without being named here.
-    { name: 'main', testMatch: '*.spec.ts', testIgnore: /(first-run|global|limits)\.spec\.ts/, dependencies: ['setup'] },
+    {
+      name: 'main',
+      testMatch: '*.spec.ts',
+      testIgnore: /(first-run|global|limits)\.spec\.ts/,
+      dependencies: ['setup'],
+    },
     // tests/global.spec.ts and tests/usecases/global.spec.ts, never side by side.
     { name: 'global', testMatch: 'global.spec.ts', workers: 1, dependencies: ['main'] },
     { name: 'limits', testMatch: 'limits.spec.ts', dependencies: ['global'] },
   ],
-})
+});
