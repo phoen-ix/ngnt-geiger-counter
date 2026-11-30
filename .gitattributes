@@ -1,0 +1,21 @@
+# Fleet baseline (~/repos/.fleet/templates/gitattributes, STANDARDS.md). Repo-specific lines go below the marker.
+* text=auto eol=lf
+
+*.sln  text eol=crlf
+*.nsi  text eol=crlf
+*.nsh  text eol=crlf
+*.bat  text eol=crlf
+*.cmd  text eol=crlf
+*.ps1  text eol=crlf
+
+*.png   binary
+*.jpg   binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.woff2 binary
+*.exe   binary
+*.dll   binary
+*.zip   binary
+
+# --- repo-specific lines below ---
