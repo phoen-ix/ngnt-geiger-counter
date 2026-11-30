@@ -71,7 +71,7 @@ export const test = base.extend<{
 
 const PASSWORD_FILE = '/app/data/admin_initial_password.txt'
 
-/** data/admin_initial_password.txt as the operator reads it on the server; null once it is gone. */
+/** data/app/admin_initial_password.txt as the operator reads it on the server; null once it is gone. */
 export function adminPasswordFile(): string | null {
   try {
     return execFileSync('docker', ['exec', CONTAINER.flask, 'sh', '-c', 'test -e "$0" || exit 3; cat "$0"', PASSWORD_FILE], {

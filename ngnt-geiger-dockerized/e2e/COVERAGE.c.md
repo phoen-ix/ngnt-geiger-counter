@@ -56,7 +56,7 @@ timeout, deleted, or signed out by a password change - landed on the login page 
 
 | # | Hand-over | Followed to | Test | Before |
 |---|---|---|---|---|
-| U1 | The server writes the first admin password to `data/admin_initial_password.txt` | the admin reads it there, logs in through the form with it, sets their own on Account; the file is gone, the old password is refused, the new one logs in | `U1 the first admin signs in with the password from data/ and sets their own; the file goes, the old one is refused` | partial (`setup.ts`, all HTTP) |
+| U1 | The server writes the first admin password to `data/app/admin_initial_password.txt` | the admin reads it there, logs in through the form with it, sets their own on Account; the file is gone, the old password is refused, the new one logs in | `U1 the first admin signs in with the password from data/app/ and sets their own; the file goes, the old one is refused` | partial (`setup.ts`, all HTTP) |
 | U2 | The admin types Base URL and the SMTP server into the admin page | a person's reset request before that sends nothing; after it, exactly one mail from the From address typed, its link on the Base URL typed; the person sets a password with it and logs in; the link a second time is spent | `U2 the mail server and Base URL the admin types in carry a reset mail; the person sets a password with its link` | partial (set over HTTP in `setup.ts`; the UI save never followed by a mail) |
 
 ## Counters - `counters.spec.ts`

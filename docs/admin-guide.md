@@ -22,7 +22,7 @@ The role is read from the database on every request, so a role change applies at
 
 ## First sign-in
 
-On its first start the stack creates the user `admin` with a random password and writes it only to `data/admin_initial_password.txt` (owned by uid 1000, the web app's user; mode 0600), never to the logs.
+On its first start the stack creates the user `admin` with a random password and writes it only to `data/app/admin_initial_password.txt` (owned by uid 1000, the web app's user; mode 0600), never to the logs.
 
 1. Read the password ([README, step 3](../README.md#quick-start)): `docker compose exec ngnt-geiger-flask cat /app/data/admin_initial_password.txt`
 2. Open `http://<your-server>:1880`, click **Login** and sign in as `admin`.
@@ -108,12 +108,12 @@ The state lives in the checkout's `ngnt-geiger-dockerized/` directory:
 
 | What | Where | Holds |
 |------|-------|-------|
-| Database | `volumes/mariadb/` (MariaDB `ngnt-geigercounter`) | Users, counters, settings (incl. SMTP password), readings |
+| Database | `data/db/` (MariaDB `ngnt-geigercounter`) | Users, counters, settings (incl. SMTP password), readings |
 | Device logins | `config/mosquitto/devices.conf` | One password hash per registered counter; the broker reads it at start-up |
 | Configuration | `.env` | Database and MQTT passwords, `FLASK_SECRET_KEY` |
 | TLS certificate | `volumes/mosquitto/certs/` | Self-signed, made on first start. Counters don't check it, so a new one works too. |
 
-`data/` holds only the initial admin password, `volumes/mosquitto/data/` nothing (persistence is off). Back up the database with a dump; copying `volumes/mariadb/` while it runs is not safe. In `ngnt-geiger-dockerized/`:
+`data/app/` holds only the initial admin password, `volumes/mosquitto/data/` nothing (persistence is off). Back up the database with a dump; copying `data/db/` while it runs is not safe. In `ngnt-geiger-dockerized/`:
 
 ```bash
 docker compose exec -T ngnt-geiger-mariadb sh -c \
@@ -151,8 +151,23 @@ docker compose up -d --build --force-recreate
 ### MariaDB
 
 - **Version:** `DOCKER_IMAGE_MARIADB_TAG` in `.env` (`.env.example` ships `12.3.4`). An existing install keeps its own value until you change it.
-- **In-place upgrade:** the service sets `MARIADB_AUTO_UPGRADE=1`, so after raising the tag the container upgrades `volumes/mariadb` on its first start.
+- **In-place upgrade:** the service sets `MARIADB_AUTO_UPGRADE=1`, so after raising the tag the container upgrades `data/db` on its first start.
 - **Dump first:** a major-version upgrade cannot be rolled back.
+
+### The database and the password file move into `data/` (from v3.5 or earlier)
+
+MariaDB's data directory is `data/db/` (it was `volumes/mariadb/`), and the web app's directory is `data/app/` (it was `data/`), so the web app no longer sees the database's files. Stop the stack and move both, instead of the plain pull above:
+
+```bash
+docker compose down
+sudo mv volumes/mariadb data/db
+git pull
+# only if it is still there (the first password change deletes it):
+sudo mv data/admin_initial_password.txt data/app/
+docker compose up -d --build --force-recreate
+```
+
+`data/app/` comes with the pull; if your uid is not 1000, hand it over as in the [README](../README.md#quick-start) (`sudo chown -R 1000:1000 data/app`).
 
 ### The plain MQTT port (from v3.5 or earlier)
 
@@ -172,12 +187,12 @@ Registered counters keep working: their login is derived from MAC + pepper as be
 The web app's container runs as uid 1000 and without Linux capabilities. What the old root container wrote belongs to root, so hand it over once after pulling, before the `up`:
 
 ```bash
-sudo chown -R 1000:1000 data
+sudo chown -R 1000:1000 data/app
 # only if a counter was ever registered (the file exists):
 sudo chown 1000:1000 config/mosquitto/devices.conf
 ```
 
-Without it the admin's next password change ends in an error page (the initial-password file in `data/` cannot be deleted; the new password is set all the same), and no counter can be registered or removed (`devices.conf`). `config/mosquitto/passwd.txt` stays root's: the Mosquitto entrypoint rebuilds it.
+Without it the admin's next password change ends in an error page (the initial-password file in `data/app/` cannot be deleted; the new password is set all the same), and no counter can be registered or removed (`devices.conf`). `config/mosquitto/passwd.txt` stays root's: the Mosquitto entrypoint rebuilds it.
 
 ### Leftovers in `app/` (from v3.4 or earlier)
 
@@ -190,11 +205,11 @@ sudo rm -rf app/data app/mosquitto-config app/__pycache__
 
 ## Reset
 
-Wipes all users, counters, readings and device logins and starts like a new install (a new `admin` password in `data/`). The containers write these files as root, uid 1000 and the MariaDB user, hence `sudo`. `data/` itself stays (the web app, uid 1000, could not write into a directory Docker creates anew as root):
+Wipes all users, counters, readings and device logins and starts like a new install (a new `admin` password in `data/app/`). The containers write these files as root, uid 1000 and the MariaDB user, hence `sudo`. `data/app/` itself stays (the web app, uid 1000, could not write into a directory Docker creates anew as root):
 
 ```bash
 docker compose down
-sudo rm -rf volumes/mariadb/* volumes/mosquitto/data/* volumes/mosquitto/certs/* data/* config/mosquitto/devices.conf
+sudo rm -rf data/db volumes/mosquitto/data/* volumes/mosquitto/certs/* data/app/* config/mosquitto/devices.conf
 docker compose up -d
 ```
 

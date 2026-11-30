@@ -145,7 +145,7 @@ def bootstrap_admin():
             with os.fdopen(fd, 'w') as f:
                 f.write(f'Username: admin\nPassword: {password}\n')
             print('[bootstrap] admin account created; password in '
-                  'data/admin_initial_password.txt', flush=True)
+                  'data/app/admin_initial_password.txt', flush=True)
     db.close()
 
 

@@ -15,7 +15,7 @@ services:
     restart: unless-stopped
     logging: *logging
     # Runs as uid 1000 (DockerfileFlask) and needs no capability. Its writes are
-    # data/, config/mosquitto/ (both mounted below) and gunicorn's worker
+    # data/app/, config/mosquitto/ (both mounted below) and gunicorn's worker
     # heartbeat files in /tmp.
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
@@ -41,7 +41,7 @@ services:
     volumes:
       - ./app:/src:ro
       - ./config/mosquitto:/app/mosquitto-config
-      - ./data:/app/data
+      - ./data/app:/app/data
     depends_on:
       - ngnt-geiger-mariadb
     healthcheck:
@@ -85,7 +85,7 @@ services:
       # Upgrade an existing data directory in place when the image moves to a newer major (dump first).
       MARIADB_AUTO_UPGRADE: "1"
     volumes:
-      - ./volumes/mariadb:/var/lib/mysql
+      - ./data/db:/var/lib/mysql
       - ./dbinit.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ./config/mariadb/event-scheduler.cnf:/etc/mysql/conf.d/event-scheduler.cnf:ro
     healthcheck:

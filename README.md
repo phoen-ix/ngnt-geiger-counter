@@ -149,7 +149,7 @@ install -m 600 .env.example .env   # .env holds secrets: readable by you only
 # Edit .env — change all passwords, FLASK_SECRET_KEY, and SITE_NAME before proceeding
 ```
 
-The web app runs as uid 1000 and writes to `data/` and `config/mosquitto/`. After a clone both belong to you; if your uid is not 1000 (`id -u`), hand them over: `sudo chown -R 1000:1000 data config/mosquitto`.
+The web app runs as uid 1000 and writes to `data/app/` and `config/mosquitto/`. After a clone both belong to you; if your uid is not 1000 (`id -u`), hand them over: `sudo chown -R 1000:1000 data/app config/mosquitto`.
 
 **2. Start the stack**
 ```bash
@@ -158,7 +158,7 @@ docker compose up -d --build
 
 On first start:
 - MariaDB runs `dbinit.sql` and creates all tables
-- Flask creates an `admin` user with a random password and saves it to `data/admin_initial_password.txt` (never to the logs)
+- Flask creates an `admin` user with a random password and saves it to `data/app/admin_initial_password.txt` (never to the logs)
 
 **3. Get the admin password**
 ```bash
@@ -314,8 +314,8 @@ ngnt-geiger-counter/
     │   ├── e2e.sh                   # Runs the e2e suite against a throwaway stack
     │   ├── mosquitto/               # Container entrypoint (passwords + reload watcher)
     │   └── pm2/                     # Python MQTT→DB subscriber
-    ├── data/                        # Runtime data (admin initial password)
-    ├── volumes/                     # Runtime DB data — safe to wipe for a reset
+    ├── data/                        # Runtime data: db/ (MariaDB), app/ (admin initial password)
+    ├── volumes/                     # Mosquitto data and TLS certificates
     ├── .env.example                 # Copy to .env and fill in before first run
     └── log/mosquitto/
 ```
@@ -330,7 +330,7 @@ Design, schema and decisions: [HANDOVER.md](HANDOVER.md).
 - **Plain MQTT listener** (port 1883 inside the stack, for the subscriber): published on the host as `127.0.0.1:2883` only. A counter with firmware older than v3.2 (no TLS) needs it from the network: [admin guide](docs/admin-guide.md#counters-without-tls).
 - **Device credentials**: `devices.conf` and `passwd.txt` hold only Mosquitto password hashes, are gitignored and are managed at runtime by Flask provisioning and the Mosquitto entrypoint.
 - **Pepper**: stored in plaintext in the database, because the server needs it to derive credentials. Anyone who can read the database can derive every device's MQTT password from its MAC and the owner's pepper.
-- **Initial admin password**: written only to `data/admin_initial_password.txt` (mode 0600), never to the logs.
+- **Initial admin password**: written only to `data/app/admin_initial_password.txt` (mode 0600), never to the logs.
 - **Flask secret key**: `FLASK_SECRET_KEY` is mandatory; the app refuses to start without it.
 - **Content-Security-Policy**: every page allows scripts and styles from the app itself only; nothing runs inline and nothing is loaded from another site (Chart.js is served by the app).
 - **Containers**: every service runs with `no-new-privileges` and without Linux capabilities, except the few the MariaDB and Mosquitto entrypoints need (listed with their reasons in `docker-compose.yml`), and with memory and process limits. The web app and the subscriber run as unprivileged users on a read-only root filesystem.

@@ -9,9 +9,9 @@ test.describe.configure({ mode: 'serial' })
 
 const FROM = 'geiger@geiger-e2e.example'
 
-test('U1 the first admin signs in with the password from data/ and sets their own; the file goes, the old one is refused', async ({ browserOf }) => {
+test('U1 the first admin signs in with the password from data/app/ and sets their own; the file goes, the old one is refused', async ({ browserOf }) => {
   const file = adminPasswordFile()
-  expect(file, 'data/admin_initial_password.txt').not.toBeNull()
+  expect(file, 'data/app/admin_initial_password.txt').not.toBeNull()
   const first = { username: /^Username: (.+)$/m.exec(file!)![1], password: /^Password: (.+)$/m.exec(file!)![1] }
 
   const admin = await browserOf(first)

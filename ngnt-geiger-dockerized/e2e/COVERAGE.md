@@ -74,7 +74,7 @@ no 5xx, no request leaving the stack.
 | An account at its login or reset limit locks out nobody else at the same address | ✅ `limits › an account at its sign-in or reset limit locks out nobody else at the same address` |
 | Behind a reverse proxy: the client address from `TRUSTED_PROXY_HOPS` proxies back, a client's own `X-Forwarded-For` not believed | ❌ (c) `tests/test_middleware.py::test_behind_the_configured_proxy_each_client_address_is_counted` (the e2e stack has no proxy) |
 | CSRF: POST without token → 400 | ✅ `limits › a form posted without its CSRF token is refused` |
-| Bootstrap admin: random first password in `data/`, removed after the change | ✅ `usecases/first-run › U1 the first admin signs in with the password from data/ and sets their own; the file goes, the old one is refused` |
+| Bootstrap admin: random first password in `data/app/`, removed after the change | ✅ `usecases/first-run › U1 the first admin signs in with the password from data/app/ and sets their own; the file goes, the old one is refused` |
 
 ## Dashboard (`dashboard.spec.ts`)
 

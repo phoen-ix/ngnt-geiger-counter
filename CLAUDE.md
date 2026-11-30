@@ -22,16 +22,17 @@ All web-app work happens in `ngnt-geiger-dockerized/`.
 - The subscriber reaches MariaDB and Mosquitto by IP (`${IPV4_NETWORK}.20` / `.30`), not by alias: keep the static
   `ipv4_address` entries. `IPV4_NETWORK` must be a /24 no other Docker network on the host uses.
 - `docker-compose.yml` is the production stack: fixed `container_name`s, bridge name `br-ngnt-geiger`, bind mounts
-  into the checkout (`volumes/`, `data/`, `config/mosquitto/`, `app/`). Throwaway stacks only via
+  into the checkout (`data/`, `volumes/`, `config/mosquitto/`, `app/`). Throwaway stacks only via
   `docker-compose.e2e.yml` with an explicit project name (`ngnt-geiger-counter_docs` / `ngnt-geiger-counter_e2e`) and
   `--env-file .env.example`; never project `ngnt-geiger-dockerized` (what a bare `docker compose` here calls itself).
 - Fleet VM: port block 24800–24809, 127.0.0.1 only. Never touch the live stacks (`phytotron-*`, `vib-*`).
 - The Flask image holds only the dependencies; the app is `app/`, mounted read-only at `/src`. Keep it outside
-  `/app`, where `data/` and the Mosquitto config dir are mounted: mounts nested in a bind-mounted `app/` leave
+  `/app`, where `data/app/` and the Mosquitto config dir are mounted: mounts nested in a bind-mounted `app/` leave
   root-owned dirs in the checkout. Gunicorn runs with `--preload` so the admin bootstrap happens once.
 - Every service has `no-new-privileges`, `cap_drop: [ALL]` and pid and memory limits. Flask runs as uid 1000
-  (`DockerfileFlask`) on a read-only root filesystem: `data/` and `config/mosquitto/` must belong to uid 1000
-  (`data/.gitkeep` keeps the directory in the checkout so Docker never creates it as root). MariaDB and
+  (`DockerfileFlask`) on a read-only root filesystem: `data/app/` and `config/mosquitto/` must belong to uid 1000
+  (`data/app/.gitkeep` keeps the directory in the checkout so Docker never creates it as root). MariaDB's
+  datadir is `data/db/`, outside the web app's mount. MariaDB and
   Mosquitto add back only what their entrypoints need; each `cap_add` line in `docker-compose.yml` says what
   for. A new step in `scripts/mosquitto/docker-entrypoint.sh` may need a capability: run the e2e suite.
 - Every new form needs the hidden `csrf_token` field (Flask-WTF `CSRFProtect` checks every POST).
@@ -62,7 +63,7 @@ All web-app work happens in `ngnt-geiger-dockerized/`.
   a kept use goes on its allowlist with a count and a reason. A failing test is a product finding: never bend it.
 - Access: `tests/test_routes_access.py` walks `app.url_map`; a new route fails until `POLICY` says who may open it.
 - `devices.conf` holds `device_id:$7$…` hashes (Mosquitto password-file format), never a password; the Mosquitto
-  entrypoint copies them into `passwd.txt`. The initial admin password goes only to `data/admin_initial_password.txt`.
+  entrypoint copies them into `passwd.txt`. The initial admin password goes only to `data/app/admin_initial_password.txt`.
 - `app/mailer.py` (SMTP for the reset and the alert mail) is standard library only: the subscriber imports it
   (compose mounts `app/` read-only at `/opt/app`, on `PYTHONPATH`).
 - The subscriber takes the device ID from the MQTT topic (the ACL ties it to the device's login), never from the

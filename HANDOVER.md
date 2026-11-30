@@ -354,7 +354,7 @@ The tests run on the host without Docker or external dependencies. All DB access
 | Server-side credentials | `.env` (gitignored) | Template in `.env.example` |
 | Flask secret key | `.env` (`FLASK_SECRET_KEY`) | Used for session signing |
 | Site name | `.env` (`SITE_NAME`) | Page titles, nav bar, email subjects |
-| Initial admin password | `data/admin_initial_password.txt` | Deleted on password change |
+| Initial admin password | `data/app/admin_initial_password.txt` | Deleted on password change |
 | MQTT pepper | Per-user in DB (`users.pepper`) + device portal | Same value on both sides |
 | Device MQTT passwords | hashed in `config/mosquitto/devices.conf` (gitignored); not stored in the DB, derived from MAC + pepper | Managed by Flask provisioning |
 | SMTP password | DB `settings` table | Configured in admin UI |
@@ -437,6 +437,6 @@ docker exec -it ngnt-geiger-mariadb \
 ```bash
 cd ngnt-geiger-dockerized
 docker compose down
-sudo rm -rf volumes/mariadb/* volumes/mosquitto/data/* volumes/mosquitto/certs/* data/ config/mosquitto/devices.conf
+sudo rm -rf data/db volumes/mosquitto/data/* volumes/mosquitto/certs/* data/app/* config/mosquitto/devices.conf
 docker compose up -d
 ```

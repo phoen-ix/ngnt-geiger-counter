@@ -67,7 +67,7 @@ function sql(statements: string): void {
   })
 }
 
-/** The bootstrap admin's password: the random one from data/ until the seed changed it. */
+/** The bootstrap admin's password: the random one from data/app/ until the seed changed it. */
 async function adminSession(): Promise<APIRequestContext> {
   let initial: string | undefined
   try {
@@ -80,7 +80,7 @@ async function adminSession(): Promise<APIRequestContext> {
   }
   if (initial) {
     const api = await signIn('admin', initial)
-    if (!api) throw new Error('[seed] the initial admin password from data/ does not work')
+    if (!api) throw new Error('[seed] the initial admin password from data/app/ does not work')
     await submit(api, '/account', {
       action: 'change_password',
       current_password: initial,
