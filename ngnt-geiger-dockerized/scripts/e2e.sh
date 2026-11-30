@@ -28,7 +28,7 @@ case "${COMPOSE_PROJECT_NAME,,}" in
     exit 1 ;;
 esac
 
-# The suite's type check and lint (e2e/eslint.config.js): seconds, before the stack.
+# The suite's type check and lint (e2e/eslint.config.mjs): seconds, before the stack.
 (cd e2e && npm run --silent typecheck && npm run --silent lint)
 
 export E2E_WEB_PORT="$PORT_BASE" E2E_MAIL_PORT="$((PORT_BASE + 5))" E2E_MQTT_PORT="$((PORT_BASE + 8))"
