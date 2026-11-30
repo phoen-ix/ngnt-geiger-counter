@@ -1,0 +1,8 @@
+# fleet-copy: .fleet@7c02339 templates/node/prettierrc
+# The one Prettier config (~/repos/.fleet/STANDARDS.md). YAML, so it can carry the marker above.
+semi: true
+singleQuote: true
+trailingComma: all
+arrowParens: always
+printWidth: 120
+tabWidth: 2

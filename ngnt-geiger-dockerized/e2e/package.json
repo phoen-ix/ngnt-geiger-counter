@@ -9,13 +9,16 @@
     "test": "playwright test",
     "docs": "playwright test -c playwright.docs.config.ts",
     "typecheck": "tsc",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.6",
     "@typescript/native": "npm:typescript@~7.0.2",
     "eslint": "^10.16.0",
+    "prettier": "^3.10.1",
     "typescript": "npm:@typescript/typescript6@~6.0.2",
     "typescript-eslint": "^8.74.0"
   }
