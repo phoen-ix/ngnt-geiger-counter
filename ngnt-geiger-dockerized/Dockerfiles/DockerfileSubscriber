@@ -3,6 +3,9 @@ FROM python:3.15.2-slim-trixie
 COPY scripts/pm2/requirements.lock /opt/requirements.lock
 RUN pip install --require-hashes --no-deps --no-cache-dir -r /opt/requirements.lock
 
+# uid 1000 has no passwd entry here. aiomysql calls getpass.getuser() at import, which from
+# Python 3.13 raises OSError instead of returning nothing; getpass reads $USER first.
+ENV USER=subscriber
 USER 1000:1000
 
 CMD ["python3", "/opt/scripts/mqtt_bro_impulses.py"]
