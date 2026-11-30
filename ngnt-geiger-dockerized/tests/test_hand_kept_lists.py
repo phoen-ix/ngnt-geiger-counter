@@ -45,3 +45,11 @@ def test_the_coverage_counts_are_the_tables():
     done, missing = (sum(line.count(mark) for line in rows) for mark in ('✅', '❌'))
     total, said_done, said_missing = map(int, re.search(r'\*\*(\d+) items: (\d+) ✅, (\d+) ❌', coverage).groups())
     assert (total, said_done, said_missing) == (done + missing, done, missing)
+
+
+def test_the_tests_run_the_subscribers_locked_versions():
+    # pyproject.toml's dev group repeats scripts/pm2/pyproject.toml's dependencies for tests/test_subscriber.py.
+    def pins(lock):
+        return dict(re.findall(r'^([\w.-]+)==(\S+)', (ROOT / lock).read_text(), re.M))
+    subscriber, dev = pins('scripts/pm2/requirements.lock'), pins('requirements-dev.lock')
+    assert subscriber and {name: dev.get(name) for name in subscriber} == subscriber

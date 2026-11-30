@@ -1,7 +1,7 @@
 FROM python:3.15.2-slim-trixie
 
-COPY scripts/pm2/requirements.txt /opt/requirements.txt
-RUN pip install --no-cache-dir -r /opt/requirements.txt
+COPY scripts/pm2/requirements.lock /opt/requirements.lock
+RUN pip install --require-hashes --no-deps --no-cache-dir -r /opt/requirements.lock
 
 USER 1000:1000
 

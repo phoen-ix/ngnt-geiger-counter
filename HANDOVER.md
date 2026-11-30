@@ -304,7 +304,7 @@ Enhanced from v2.0:
 
 ### `Dockerfiles/DockerfileFlask`
 
-`python:3.15.2-slim-trixie` + pip install of Flask, Flask-WTF, Flask-Limiter, PyMySQL, DBUtils, Gunicorn. Runs as an unprivileged user (uid 1000, the owner of the checkout's `data/` and `config/mosquitto/`). Runs Gunicorn with 2 workers and `--preload` on port 8000. The `--preload` flag ensures the admin bootstrap runs once in the master process instead of once per worker. The image holds no app code: compose mounts `app/` read-only at `/src` (the working directory) and `data/` and `config/mosquitto/` at `/app/data` and `/app/mosquitto-config`.
+`python:3.15.2-slim-trixie` + Flask, Flask-WTF, Flask-Limiter, PyMySQL, DBUtils, Gunicorn from the hashed `requirements.lock` (`pyproject.toml`, `scripts/lock.sh`). Runs as an unprivileged user (uid 1000, the owner of the checkout's `data/` and `config/mosquitto/`). Runs Gunicorn with 2 workers and `--preload` on port 8000. The `--preload` flag ensures the admin bootstrap runs once in the master process instead of once per worker. The image holds no app code: compose mounts `app/` read-only at `/src` (the working directory) and `data/` and `config/mosquitto/` at `/app/data` and `/app/mosquitto-config`.
 
 ### `Dockerfiles/DockerfileMosquitto`
 
@@ -312,7 +312,7 @@ Added in v3.2. Extends `eclipse-mosquitto:2.1.4-alpine` with `openssl` (needed b
 
 ### `Dockerfiles/DockerfileSubscriber`
 
-Unchanged from v2.0. Uses `aiomqtt` + `aiomysql`.
+Uses `aiomqtt` + `aiomysql`, installed from `scripts/pm2/requirements.lock` (its own `pyproject.toml`).
 
 ### `tests/` — pytest test suite
 
@@ -342,7 +342,7 @@ The tests run on the host without Docker or external dependencies. All DB access
 | `test_subscriber.py` | The MQTT subscriber against fakes: bad readings skipped, a failed write retried |
 | `test_routes_access.py` | Walks `app.url_map`: who may open each route (`POLICY`), every guarded one called as each kind of session |
 | `test_e2e_hygiene.py` | Scans every e2e and pytest file for steps a person would not take (allowlist with reasons); a use-case spec reaches the stack only through a browser or as a counter |
-| `test_hand_kept_lists.py` | Copies kept by hand (mocked settings, form labels, e2e rate limits) against their source |
+| `test_hand_kept_lists.py` | Copies kept by hand (mocked settings, form labels, e2e rate limits, the subscriber's locked versions) against their source |
 
 ---
 

@@ -238,10 +238,14 @@ The test suite runs on the host (no Docker needed) and uses mocked DB connection
 
 ```bash
 cd ngnt-geiger-dockerized
-pip install -r app/requirements-dev.txt
+pip install --require-hashes --no-deps -r requirements-dev.lock
 ruff check .
 python -m pytest -v
 ```
+
+Dependencies are ranges in `pyproject.toml` (the web app) and `scripts/pm2/pyproject.toml` (the subscriber); after
+changing one, `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2` rewrites the hashed `requirements*.lock` the
+images, CI and the line above install from.
 
 It covers every route and the middleware (session checks, CSRF, rate limiting); `python -m pytest --collect-only -q` lists the tests.
 
@@ -294,8 +298,6 @@ ngnt-geiger-counter/
     ├── app/                         # Flask web application
     │   ├── app.py                   # Routes, schema migration, admin bootstrap
     │   ├── helpers.py               # Credential derivation, provisioning, auth
-    │   ├── requirements.txt         # Production deps (pinned)
-    │   ├── requirements-dev.txt     # Adds pytest and ruff for local testing
     │   ├── static/style.css
     │   └── templates/               # Jinja2 templates
     ├── tests/                       # pytest suite (mocked DB)
@@ -303,7 +305,8 @@ ngnt-geiger-counter/
     │   ├── testutils.py             # MockCursor, MockDB, queue helpers
     │   └── test_*.py
     ├── e2e/                         # Playwright docs tour + e2e suite (own Node package)
-    ├── pytest.ini
+    ├── pyproject.toml               # The web app's dependencies (+ pytest, ruff), pytest config
+    ├── requirements*.lock           # Hashed locks of it (scripts/lock.sh)
     ├── dbinit.sql                   # DB schema — auto-applied on first start
     ├── config/                      # Static config for Mosquitto & MariaDB
     ├── docker-compose.yml
@@ -312,8 +315,9 @@ ngnt-geiger-counter/
     ├── scripts/
     │   ├── docs-screenshots.sh      # Regenerates docs/screenshots/
     │   ├── e2e.sh                   # Runs the e2e suite against a throwaway stack
+    │   ├── lock.sh                  # pyproject.toml -> hashed requirements*.lock
     │   ├── mosquitto/               # Container entrypoint (passwords + reload watcher)
-    │   └── pm2/                     # Python MQTT→DB subscriber
+    │   └── pm2/                     # Python MQTT→DB subscriber (own pyproject.toml and locks)
     ├── data/                        # Runtime data: db/ (MariaDB), app/ (admin initial password)
     ├── volumes/                     # Mosquitto data and TLS certificates
     ├── .env.example                 # Copy to .env and fill in before first run

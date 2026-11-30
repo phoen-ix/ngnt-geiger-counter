@@ -1,0 +1,15 @@
+# The MQTT subscriber (mqtt_bro_impulses.py; image Dockerfiles/DockerfileSubscriber). Its tests run with the web
+# app's project (../../tests/test_subscriber.py), whose dev group repeats these ranges. Edit them, then
+# `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2` (in ngnt-geiger-dockerized/) for the hashed locks.
+[project]
+name = "ngnt-geiger-subscriber"
+version = "0"
+description = "Stores the Geiger counters' MQTT readings in MariaDB."
+requires-python = ">=3.15"
+dependencies = [
+    "aiomqtt>=2.5.1,<3",
+    "aiomysql>=0.3.2,<1",
+]
+
+[dependency-groups]
+dev = ["ruff==0.17.6"]

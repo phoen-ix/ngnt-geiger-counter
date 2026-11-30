@@ -6,7 +6,9 @@
 
 All web-app work happens in `ngnt-geiger-dockerized/`.
 
-- Tests (mocked DB, no Docker): `pip install -r app/requirements-dev.txt && ruff check . && python -m pytest`
+- Tests (mocked DB, no Docker): `pip install --require-hashes --no-deps -r requirements-dev.lock && ruff check . && python -m pytest`
+- Lock (after changing `pyproject.toml` or `scripts/pm2/pyproject.toml`): `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2`
+  (the web app + tests, and the subscriber; `tests/test_hand_kept_lists.py` checks the dev lock pins the subscriber's versions)
 - Docs screenshots (Docker + Node 26): `cd e2e && npm ci && npx playwright install chromium && cd .. && scripts/docs-screenshots.sh`
   (`PORT_BASE=24800 …` on the fleet VM, wrapped in `slot heavy ngnt-geiger-counter -- …`)
 - E2E (Docker + Node 26, whole stack incl. Mosquitto, subscriber, Mailpit): `scripts/e2e.sh [playwright args]`

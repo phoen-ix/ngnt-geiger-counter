@@ -1,7 +1,7 @@
 FROM python:3.15.2-slim-trixie
 
-COPY app/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+COPY requirements.lock /app/requirements.lock
+RUN pip install --require-hashes --no-deps --no-cache-dir -r /app/requirements.lock
 
 # uid 1000, no named user: the app writes into two bind mounts of the checkout
 # (data/app/, config/mosquitto/), which belong to the user who cloned it. Both mount
