@@ -5,3 +5,6 @@
 
 # Python: ruff format (fleet ruff.toml: width 120, double quotes)
 3b649204c9b7ce7e151ede0db75e207c97f584ba
+
+# E2E: format the suite with Prettier (fleet .prettierrc, width 120)
+20ef2703d69263a12a7c69a81805cd8e7823088b
