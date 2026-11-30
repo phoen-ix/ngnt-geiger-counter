@@ -350,3 +350,6 @@ Design, schema and decisions: [HANDOVER.md](HANDOVER.md).
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+`ngnt-geiger-dockerized/app/static/chart.umd.js` is [Chart.js](https://www.chartjs.org) 4.6.2, MIT, © Chart.js
+Contributors (the notice is the file's header).
