@@ -1,3 +1,11 @@
+name: ngnt-geiger-dockerized
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"
+
 services:
   ngnt-geiger-flask:
     build:
@@ -5,6 +13,7 @@ services:
       dockerfile: ./Dockerfiles/DockerfileFlask
     container_name: ngnt-geiger-flask
     restart: unless-stopped
+    logging: *logging
     # Runs as uid 1000 (DockerfileFlask) and needs no capability. Its writes are
     # data/, config/mosquitto/ (both mounted below) and gunicorn's worker
     # heartbeat files in /tmp.
@@ -16,7 +25,8 @@ services:
     pids_limit: 64
     mem_limit: 256m
     ports:
-      - ${FLASK_PORTS}
+      # This host only, unless .env opens it (.env.example does: see there).
+      - ${FLASK_PORTS:-127.0.0.1:1880:8000}
     environment:
       MARIADB_USER: ${MARIADB_USER}
       MARIADB_PASSWORD: ${MARIADB_PASSWORD}
@@ -34,6 +44,13 @@ services:
       - ./data:/app/data
     depends_on:
       - ngnt-geiger-mariadb
+    healthcheck:
+      # /login's form: no database, no rate limit on a GET.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/login', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     networks:
       ngnt-geiger-network:
         ipv4_address: ${IPV4_NETWORK}.10
@@ -44,6 +61,7 @@ services:
     image: mariadb:${DOCKER_IMAGE_MARIADB_TAG}
     container_name: ngnt-geiger-mariadb
     restart: unless-stopped
+    logging: *logging
     # The entrypoint starts as root, chowns the data directory and drops to mysql
     # (uid 999) with gosu. That needs four capabilities; the rest is gone.
     security_opt: ["no-new-privileges:true"]
@@ -70,6 +88,12 @@ services:
       - ./volumes/mariadb:/var/lib/mysql
       - ./dbinit.sql:/docker-entrypoint-initdb.d/init.sql:ro
       - ./config/mariadb/event-scheduler.cnf:/etc/mysql/conf.d/event-scheduler.cnf:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
     networks:
       ngnt-geiger-network:
         ipv4_address: ${IPV4_NETWORK}.20
@@ -82,6 +106,7 @@ services:
       dockerfile: ./Dockerfiles/DockerfileMosquitto
     container_name: ngnt-geiger-mosquitto
     restart: unless-stopped
+    logging: *logging
     # scripts/mosquitto/docker-entrypoint.sh runs as root next to the broker (uid 1883).
     security_opt: ["no-new-privileges:true"]
     cap_drop: [ALL]
@@ -95,9 +120,10 @@ services:
     pids_limit: 64
     mem_limit: 128m
     ports:
-      # The plain listener for this host only, unless .env opens it (see .env.example).
+      # Both listeners for this host only, unless .env opens them (see .env.example:
+      # it opens the TLS one, which the counters use).
       - ${MOSQUITTO_PORTS:-127.0.0.1:2883:1883}
-      - ${MOSQUITTO_PORTS_TLS}
+      - ${MOSQUITTO_PORTS_TLS:-127.0.0.1:8883:8883}
     environment:
       MQTT_PYTHON_USER: ${MQTT_PYTHON_USER}
       MQTT_PYTHON_USERPW: ${MQTT_PYTHON_USERPW}
@@ -107,7 +133,13 @@ services:
       - ./volumes/mosquitto/data:/mosquitto/data/
       - ./volumes/mosquitto/certs:/mosquitto/certs
       - ./scripts/mosquitto/docker-entrypoint.sh:/docker-entrypoint.sh:ro
-
+    healthcheck:
+      # The TLS listener is up and the subscriber's account works.
+      test: ["CMD-SHELL", "mosquitto_pub -h localhost -p 8883 --cafile /mosquitto/certs/ca.crt --insecure -u \"$$MQTT_PYTHON_USER\" -P \"$$MQTT_PYTHON_USERPW\" -t /healthcheck -n"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     networks:
       ngnt-geiger-network:
         ipv4_address: ${IPV4_NETWORK}.30
@@ -121,6 +153,7 @@ services:
       dockerfile: ./Dockerfiles/DockerfileSubscriber
     container_name: ngnt-geiger-subscriber
     restart: unless-stopped
+    logging: *logging
     # Runs as its own unprivileged user and writes nothing. It mails the dose-rate alert with
     # the web app's app/mailer.py (read-only, on PYTHONPATH).
     security_opt: ["no-new-privileges:true"]
@@ -143,6 +176,14 @@ services:
     depends_on:
       - ngnt-geiger-mariadb
       - ngnt-geiger-mosquitto
+    healthcheck:
+      # It serves nothing: healthy while it holds an established connection to the
+      # broker's port 1883 (0x075B in /proc/net/tcp; state 01 = ESTABLISHED).
+      test: ["CMD", "python3", "-c", "import sys; sys.exit(0 if any(l.split()[2].endswith(':075B') and l.split()[3] == '01' for l in open('/proc/net/tcp').readlines()[1:]) else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     networks:
       ngnt-geiger-network:
         ipv4_address: ${IPV4_NETWORK}.40
