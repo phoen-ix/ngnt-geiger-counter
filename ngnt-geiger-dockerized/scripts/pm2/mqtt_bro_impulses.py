@@ -55,10 +55,9 @@ async def update_device_status(pool: aiomysql.Pool, device_id: str, status: str,
         sql = ("UPDATE devices SET status = %s "
                "WHERE device_id = %s")
     try:
-        async with pool.acquire() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute(sql, (status, device_id))
-                return cur.rowcount > 0
+        async with pool.acquire() as conn, conn.cursor() as cur:
+            await cur.execute(sql, (status, device_id))
+            return cur.rowcount > 0
     except Exception as e:
         print(f"[device] update error for {device_id}: {e}")
         return False
@@ -71,22 +70,21 @@ async def check_threshold(pool: aiomysql.Pool, device_id: str, ts: str, usvh: fl
     card): once, and again only after a reading at or below it. devices.alerted keeps which side
     the last reading was on, so a restart sends no second mail."""
     try:
-        async with pool.acquire() as conn:
-            async with conn.cursor() as cur:
-                await cur.execute("SELECT `key`, `value` FROM settings")
-                settings = dict(await cur.fetchall())
-                await cur.execute(
-                    "SELECT d.display_name, d.alert_threshold, u.email FROM devices d "
-                    "JOIN users u ON u.id = d.user_id WHERE d.device_id = %s", (device_id,))
-                name, threshold, email = await cur.fetchone()
-                if threshold is None:
-                    threshold = float(settings.get('default_alert_threshold', '0.5'))
-                above = usvh > threshold
-                # Matches only when the reading is on the other side of the last one.
-                await cur.execute("UPDATE devices SET alerted = %s WHERE device_id = %s AND alerted != %s",
-                                  (above, device_id, above))
-                if not (above and cur.rowcount and email):
-                    return
+        async with pool.acquire() as conn, conn.cursor() as cur:
+            await cur.execute("SELECT `key`, `value` FROM settings")
+            settings = dict(await cur.fetchall())
+            await cur.execute(
+                "SELECT d.display_name, d.alert_threshold, u.email FROM devices d "
+                "JOIN users u ON u.id = d.user_id WHERE d.device_id = %s", (device_id,))
+            name, threshold, email = await cur.fetchone()
+            if threshold is None:
+                threshold = float(settings.get('default_alert_threshold', '0.5'))
+            above = usvh > threshold
+            # Matches only when the reading is on the other side of the last one.
+            await cur.execute("UPDATE devices SET alerted = %s WHERE device_id = %s AND alerted != %s",
+                              (above, device_id, above))
+            if not (above and cur.rowcount and email):
+                return
     except Exception as e:
         print(f"[alert] check failed for {device_id}: {e}")
         return
@@ -99,13 +97,12 @@ async def check_threshold(pool: aiomysql.Pool, device_id: str, ts: str, usvh: fl
 
 # ── DB writer ─────────────────────────────────────────────────────────────
 async def flush(pool: aiomysql.Pool, batch: list) -> None:
-    async with pool.acquire() as conn:
-        async with conn.cursor() as cur:
-            await cur.executemany(
-                "INSERT INTO measurements (device_id, measured_at, cpm, usvh) "
-                "VALUES (%s, %s, %s, %s)",
-                batch,
-            )
+    async with pool.acquire() as conn, conn.cursor() as cur:
+        await cur.executemany(
+            "INSERT INTO measurements (device_id, measured_at, cpm, usvh) "
+            "VALUES (%s, %s, %s, %s)",
+            batch,
+        )
     print(f"[db] flushed {len(batch)} row(s)")
 
 

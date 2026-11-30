@@ -1,5 +1,6 @@
 """Shared test fixtures for the NGNT Geiger Counter Flask app."""
 
+import contextlib
 import os
 import sys
 from unittest.mock import patch
@@ -66,10 +67,8 @@ def client(app_instance, mock_cursor):
     """Flask test client with CSRF and rate limiting disabled."""
     import app as app_module
     app_instance.config['RATELIMIT_ENABLED'] = False
-    try:
+    with contextlib.suppress(Exception):
         app_module.limiter.reset()
-    except Exception:
-        pass
     with app_instance.test_client() as c:
         yield c
 

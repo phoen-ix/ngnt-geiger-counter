@@ -1,3 +1,4 @@
+import contextlib
 import logging
 import math
 import os
@@ -649,10 +650,8 @@ def account():
                 session['pw_version'] = session.get('pw_version', 0) + 1
                 # The bootstrap admin's first password is no longer valid: drop its file.
                 if session.get('username') == 'admin':
-                    try:
+                    with contextlib.suppress(FileNotFoundError):
                         os.remove('/app/data/admin_initial_password.txt')
-                    except FileNotFoundError:
-                        pass
                 flash('Password changed.', 'success')
 
         db.close()

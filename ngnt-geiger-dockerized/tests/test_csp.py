@@ -45,9 +45,9 @@ class _TemplateScan(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         given = dict(attrs)
-        if tag == 'script' and given.get('type') != 'application/json':
-            if not _STATIC_URL.fullmatch(given.get('src') or ''):
-                self.offenders.append(f"<script src={given.get('src')!r}>")
+        if (tag == 'script' and given.get('type') != 'application/json'
+                and not _STATIC_URL.fullmatch(given.get('src') or '')):
+            self.offenders.append(f"<script src={given.get('src')!r}>")
         if tag == 'style':
             self.offenders.append('<style>')
         for name, value in attrs:

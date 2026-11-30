@@ -150,7 +150,7 @@ def hash_legacy_device_passwords() -> None:
     """Rewrite the plaintext "id password" lines of older versions as "id:hash"."""
     devices_conf = os.path.join(MOSQUITTO_CONFIG_DIR, 'devices.conf')
     try:
-        f = open(devices_conf, 'r+')
+        f = open(devices_conf, 'r+')  # noqa: SIM115 - `with f:` below closes it; the try is for the open only
     except FileNotFoundError:
         return
     with f:
