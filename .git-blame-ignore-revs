@@ -2,3 +2,6 @@
 
 # Repo: renormalize line endings
 1cb1e96562f3b9f190dd38ffe5266c8944e3dd96
+
+# Python: ruff format (fleet ruff.toml: width 120, double quotes)
+3b649204c9b7ce7e151ede0db75e207c97f584ba
