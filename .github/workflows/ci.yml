@@ -96,6 +96,11 @@ jobs:
           npm ci --no-audit --no-fund
           npx playwright install --with-deps chromium
 
+      # e2e.sh type-checks and lints the suite itself.
+      - name: Format check
+        working-directory: ngnt-geiger-dockerized/e2e
+        run: npm run format:check
+
       - name: E2E suite
         run: ARTIFACTS="$RUNNER_TEMP/e2e-run" ngnt-geiger-dockerized/scripts/e2e.sh
 

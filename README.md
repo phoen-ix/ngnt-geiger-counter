@@ -266,6 +266,7 @@ PORT_BASE=24800 scripts/e2e.sh --grep devices        # another port block, some 
 - **Needs** Docker and Node 26; reads `.env.example` and keeps its state in named volumes.
 - **Runs** as compose project `ngnt-geiger-counter_e2e` on `127.0.0.1:${PORT_BASE:-1880}` (Mailpit on +5, MQTT/TLS on +8) and tears the stack down when it ends.
 - **CI** runs it on every push.
+- **Checks** before the stack starts: `npm run typecheck` (TypeScript 7, strict) and `npm run lint` (ESLint); `npm run format` is Prettier.
 
 ---
 
