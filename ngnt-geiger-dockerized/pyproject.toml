@@ -22,8 +22,12 @@ dev = [
     "aiomqtt>=2.5.1,<3",
     "aiomysql>=0.3.2,<1",
     "pytest>=9.2,<10",
+    "pytest-cov>=7.1,<8",
     "ruff==0.17.6",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# Coverage of the web app and the subscriber is measured on every run and held at its level (90 % on 2026-12-01,
+# rounded down to a multiple of 5). A subset runs with --no-cov.
+addopts = "--cov=app --cov=scripts/pm2 --cov-fail-under=90"

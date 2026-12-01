@@ -243,11 +243,14 @@ ruff check . && ruff format --check .   # ruff format . rewrites
 python -m pytest -v
 ```
 
+Every run measures the coverage of the web app and the subscriber and fails below 90 %; a single test file runs
+with `--no-cov`.
+
 Dependencies are ranges in `pyproject.toml` (the web app) and `scripts/pm2/pyproject.toml` (the subscriber); after
 changing one, `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2` rewrites the hashed `requirements*.lock` the
 images, CI and the line above install from.
 
-It covers every route and the middleware (session checks, CSRF, rate limiting); `python -m pytest --collect-only -q` lists the tests.
+It covers every route and the middleware (session checks, CSRF, rate limiting); `python -m pytest --collect-only -q --no-cov` lists the tests.
 
 ### E2E
 

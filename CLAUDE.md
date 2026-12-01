@@ -7,6 +7,7 @@
 All web-app work happens in `ngnt-geiger-dockerized/`.
 
 - Tests (mocked DB, no Docker): `pip install --require-hashes --no-deps -r requirements-dev.lock && ruff check . && ruff format --check . && python -m pytest`
+  (coverage of `app/` and `scripts/pm2/` held at 90 %; a subset runs with `--no-cov`)
 - Lock (after changing `pyproject.toml` or `scripts/pm2/pyproject.toml`): `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2`
   (the web app + tests, and the subscriber; `tests/test_hand_kept_lists.py` checks the dev lock pins the subscriber's versions)
 - Docs screenshots (Docker + Node 26): `cd e2e && npm ci && npx playwright install chromium && cd .. && scripts/docs-screenshots.sh`
