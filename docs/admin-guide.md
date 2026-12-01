@@ -148,6 +148,8 @@ docker compose up -d --build --force-recreate
 
 `--force-recreate` matters: the web app and the subscriber run from the mounted checkout, so only a new container picks up their code. On start Flask applies the schema changes an older database lacks.
 
+A host that runs only the dashboard and its database (the broker stopped, for instance because another stack holds port 8883) names those two in every `up` on this page, or a bare `up` starts the broker and the subscriber too: `docker compose up -d --build --force-recreate ngnt-geiger-mariadb ngnt-geiger-flask`.
+
 ### MariaDB
 
 - **Version:** `DOCKER_IMAGE_MARIADB_TAG` in `.env` (`.env.example` ships `12.3.4`). An existing install keeps its own value until you change it.
@@ -188,6 +190,10 @@ docker compose up -d --build --force-recreate
 ```
 
 `data/app/` comes with the pull; if your uid is not 1000, hand it over as in the [README](../README.md#quick-start) (`sudo chown -R 1000:1000 data/app`).
+
+### Behind a reverse proxy (from v3.5 or earlier)
+
+The sign-in limits now count per client address. Behind Traefik (or any one proxy that adds `X-Forwarded-For`), add `TRUSTED_PROXY_HOPS=1` to `.env` before the `up`; without it every visitor shares the proxy's address ([Sign-in limits and a reverse proxy](#sign-in-limits-and-a-reverse-proxy)).
 
 ### The plain MQTT port (from v3.5 or earlier)
 
