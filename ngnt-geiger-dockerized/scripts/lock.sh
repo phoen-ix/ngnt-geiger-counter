@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# fleet-copy: .fleet@a5aa8cd templates/python/lock.sh
+# fleet-copy: .fleet@f2ddb54 templates/python/lock.sh
 # Regenerates the hashed lock files from pyproject.toml, for each project dir given (default: the repo root):
 #   requirements.lock      [project.dependencies]
 #   requirements-dev.lock  the same plus the `dev` dependency group, constrained to requirements.lock,
@@ -7,7 +7,7 @@
 # Only releases at least a day old (like .npmrc min-release-age); LOCK_PLATFORM=windows for a Windows app.
 # Existing pins are kept (a new dependency changes nothing else); --upgrade moves every package to its newest
 # release. Run:
-#   mise x uv@0.13.10 -- bash scripts/lock.sh [--upgrade] [dir...]
+#   mise x uv@0.13.13 -- bash scripts/lock.sh [--upgrade] [dir...]
 # Install with: pip install --require-hashes --no-deps -r requirements.lock
 set -euo pipefail
 cd "$(dirname "$0")/.."

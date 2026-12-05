@@ -1,6 +1,6 @@
 # The web app (app/, flat modules: gunicorn app:app) and the tests of everything here (tests/). The MQTT subscriber
 # is its own project in scripts/pm2/ (its own image). Edit the ranges, then
-# `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2` for the hashed requirements*.lock of both.
+# `mise x uv@0.13.13 -- bash scripts/lock.sh . scripts/pm2` for the hashed requirements*.lock of both.
 [project]
 name = "ngnt-geiger-counter"
 version = "0"

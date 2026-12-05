@@ -1,6 +1,6 @@
 # The MQTT subscriber (mqtt_bro_impulses.py; image Dockerfiles/DockerfileSubscriber). Its tests run with the web
 # app's project (../../tests/test_subscriber.py), whose dev group repeats these ranges. Edit them, then
-# `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2` (in ngnt-geiger-dockerized/) for the hashed locks.
+# `mise x uv@0.13.13 -- bash scripts/lock.sh . scripts/pm2` (in ngnt-geiger-dockerized/) for the hashed locks.
 [project]
 name = "ngnt-geiger-subscriber"
 version = "0"

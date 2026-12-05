@@ -247,7 +247,7 @@ Every run measures the coverage of the web app and the subscriber and fails belo
 with `--no-cov`.
 
 Dependencies are ranges in `pyproject.toml` (the web app) and `scripts/pm2/pyproject.toml` (the subscriber); after
-changing one, `mise x uv@0.13.10 -- bash scripts/lock.sh . scripts/pm2` rewrites the hashed `requirements*.lock` the
+changing one, `mise x uv@0.13.13 -- bash scripts/lock.sh . scripts/pm2` rewrites the hashed `requirements*.lock` the
 images, CI and the line above install from.
 
 It covers every route and the middleware (session checks, CSRF, rate limiting); `python -m pytest --collect-only -q --no-cov` lists the tests.
