@@ -1,4 +1,4 @@
-FROM python:3.15.2-slim-trixie
+FROM python:3.15.3-slim-trixie
 
 COPY scripts/pm2/requirements.lock /opt/requirements.lock
 RUN pip install --require-hashes --no-deps --no-cache-dir -r /opt/requirements.lock

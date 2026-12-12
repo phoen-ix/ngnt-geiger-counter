@@ -225,8 +225,8 @@ Who sees which counters, what to back up, upgrading (MariaDB, older versions) an
 |-----------|-------------------|---------|------|
 | `ngnt-geiger-mariadb` | `mariadb:12.3.4` | 3306 (internal) | Persistent storage |
 | `ngnt-geiger-mosquitto` | `DockerfileMosquitto` (`eclipse-mosquitto:2.1.4-alpine` + openssl) | 8883 (TLS), 127.0.0.1:2883 -> 1883 (plain) | MQTT broker with TLS + auto-reload |
-| `ngnt-geiger-subscriber` | `DockerfileSubscriber` (`python:3.15.2-slim-trixie`) | — | Async MQTT subscriber -> DB |
-| `ngnt-geiger-flask` | `DockerfileFlask` (`python:3.15.2-slim-trixie`) | 1880 -> 8000 | Flask web dashboard + user management |
+| `ngnt-geiger-subscriber` | `DockerfileSubscriber` (`python:3.15.3-slim-trixie`) | — | Async MQTT subscriber -> DB |
+| `ngnt-geiger-flask` | `DockerfileFlask` (`python:3.15.3-slim-trixie`) | 1880 -> 8000 | Flask web dashboard + user management |
 
 All containers share the internal bridge network `10.188.1.0/24` (`IPV4_NETWORK` in `.env`). It must not overlap any other Docker network on the host; the subscriber reaches MariaDB (`.20`) and Mosquitto (`.30`) by these fixed addresses.
 
