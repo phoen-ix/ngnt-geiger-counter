@@ -2,7 +2,7 @@
 
 This document is a technical handover for anyone (human or AI assistant) continuing work on this project. It describes the current state of every component, the design decisions made, known issues, and concrete next steps.
 
-Last updated: 2026-11-14 (v3.5; since then: no device passwords in the database, user and admin guides in `docs/`, reset mail headers and the EHLO name as an admin setting, a DB error no longer logs everyone out, ruff in CI, containers without capabilities and the web app as uid 1000, a Content-Security-Policy with Chart.js served by the app; 2026-11-28 owner decisions: a reading above a counter's alert threshold mails its owner once per crossing, and the login page says why a session ended)
+Last updated: 2026-12-13 (v3.6: no device passwords in the database, user and admin guides in `docs/`, reset mail headers and the EHLO name as an admin setting, a DB error no longer logs everyone out, ruff in CI, containers without capabilities and the web app as uid 1000, a Content-Security-Policy with Chart.js served by the app, MariaDB and the app files under `data/`, the database settings as `DB_*`; 2026-11-28 owner decisions: a reading above a counter's alert threshold mails its owner once per crossing, and the login page says why a session ended)
 
 ---
 
