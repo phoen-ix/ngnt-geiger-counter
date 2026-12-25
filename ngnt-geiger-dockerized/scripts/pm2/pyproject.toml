@@ -12,4 +12,4 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["ruff==0.17.6"]
+dev = ["ruff==0.17.8"]

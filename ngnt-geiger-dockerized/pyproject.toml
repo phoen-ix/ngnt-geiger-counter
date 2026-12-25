@@ -23,7 +23,7 @@ dev = [
     "aiomysql>=0.3.2,<1",
     "pytest>=9.2,<10",
     "pytest-cov>=7.1,<8",
-    "ruff==0.17.7",
+    "ruff==0.17.8",
 ]
 
 [tool.pytest.ini_options]
