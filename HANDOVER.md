@@ -308,7 +308,7 @@ Enhanced from v2.0:
 
 ### `Dockerfiles/DockerfileMosquitto`
 
-Added in v3.2. Extends `eclipse-mosquitto:2.1.4-alpine` with `openssl` (needed by entrypoint for cert generation).
+Added in v3.2. Extends `eclipse-mosquitto:2.1.4-alpine` with `openssl` (needed by entrypoint for cert generation), its Alpine packages upgraded at build.
 
 ### `Dockerfiles/DockerfileSubscriber`
 
